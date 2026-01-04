@@ -1,16 +1,18 @@
-import { Tabs } from "expo-router";
+import { Tabs, Redirect } from "expo-router";
+import { useAuth } from "../../context/auth/AuthContext";
 
 export default function TabsLayout() {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) return null;
+
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      {/* <Tabs.Screen name="home" />
-      <Tabs.Screen name="chat" />
-      <Tabs.Screen name="services" />
-      <Tabs.Screen name="profile" /> */}
+    <Tabs screenOptions={{ headerShown: false }}>
+      {/* tabs screens */}
     </Tabs>
   );
 }

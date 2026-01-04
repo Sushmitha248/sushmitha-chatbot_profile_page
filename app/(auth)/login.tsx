@@ -8,17 +8,41 @@ import {
   Image,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
+import Toast from "react-native-toast-message";
+import { useAuth } from "@/context/auth/AuthContext";
 
 export default function Login() {
   const router = useRouter();
+  const { login, loading, error, clearError } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const disabled = !email || !password;
+  const disabled = !email || !password || loading;
+
+  // ERROR
+  useEffect(() => {
+    if (error) {
+      Toast.show({
+        type: "error",
+        text1: error,
+      });
+      clearError();
+    }
+  }, [error]);
+
+  
+  // HANDLER
+  const handleLogin = async () => {
+    try {
+      await login(email, password);
+    } catch {
+      // error already handled via toast
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -57,7 +81,10 @@ export default function Login() {
 
             <TextInput
               value={email}
-              onChangeText={setEmail}
+              onChangeText={text => {
+                setEmail(text);
+                clearError();
+              }}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -78,7 +105,10 @@ export default function Login() {
             <View className="relative">
               <TextInput
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={text => {
+                  setPassword(text);
+                  clearError();
+                }}
                 secureTextEntry={!showPassword}
                 placeholder="Enter your password"
                 placeholderTextColor="#525252"
@@ -114,13 +144,13 @@ export default function Login() {
           <View className="bg-black/30 rounded-xl">
             <Pressable
               disabled={disabled}
-              onPress={() => router.replace("../home")}
+              onPress={handleLogin}
               className={`py-4 rounded-xl -translate-y-1 ${
                 disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
               }`}
             >
               <Text className="text-[#121520] text-center font-semibold font-secondFont text-base">
-                Sign in
+                {loading ? "Signing in..." : "Sign in"}
               </Text>
             </Pressable>
           </View>

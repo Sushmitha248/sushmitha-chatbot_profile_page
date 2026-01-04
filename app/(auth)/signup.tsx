@@ -8,18 +8,42 @@ import {
   Image,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Entypo from "@expo/vector-icons/Entypo";
+import Toast from "react-native-toast-message";
+import { useAuth } from "@/context/auth/AuthContext";
 
 export default function Signup() {
   const router = useRouter();
+  const { signup, loading, error, clearError } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const disabled = !name || !email || !password;
+  const disabled = !name || !email || !password || loading;
+
+  // ERROR
+  useEffect(() => {
+    if (error) {
+      Toast.show({
+        type: "error",
+        text1: error,
+      });
+      clearError();
+    }
+  }, [error]);
+
+
+  // HANDLER
+  const handleSignup = async () => {
+    try {
+      await signup(name, email, password);
+    } catch {
+      // error already handled via toast
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -54,7 +78,10 @@ export default function Signup() {
             </Text>
             <TextInput
               value={name}
-              onChangeText={setName}
+              onChangeText={text => {
+                setName(text);
+                clearError();
+              }}
               placeholder="John Doe"
               placeholderTextColor="#525252"
               className="bg-[#121520] text-white px-4 py-4 rounded-xl font-secondFont"
@@ -68,7 +95,10 @@ export default function Signup() {
             </Text>
             <TextInput
               value={email}
-              onChangeText={setEmail}
+              onChangeText={text => {
+                setEmail(text);
+                clearError();
+              }}
               keyboardType="email-address"
               autoCapitalize="none"
               placeholder="you@example.com"
@@ -86,7 +116,10 @@ export default function Signup() {
             <View className="relative">
               <TextInput
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={text => {
+                  setPassword(text);
+                  clearError();
+                }}
                 secureTextEntry={!showPassword}
                 placeholder="Create a password"
                 placeholderTextColor="#525252"
@@ -110,13 +143,12 @@ export default function Signup() {
           <View className="bg-black/30 rounded-xl">
             <Pressable
               disabled={disabled}
-              onPress={() => router.replace("../home")}
-              className={`py-4 rounded-xl -translate-y-1 ${
-                disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
-              }`}
+              onPress={handleSignup}
+              className={`py-4 rounded-xl -translate-y-1 ${disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
+                }`}
             >
               <Text className="text-[#121520] text-center font-semibold font-secondFont">
-                Create account
+                {loading ? "Creating account..." : "Create account"}
               </Text>
             </Pressable>
           </View>

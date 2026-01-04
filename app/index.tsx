@@ -1,10 +1,14 @@
 import { Redirect } from "expo-router";
+import { useAuth } from "@/context/auth/AuthContext";
+import { Splash } from "@/components/Splash";
 
 export default function Index() {
-  const isLoggedIn = false; // TODO: replace later with real auth
+  const { isAuthenticated, loading } = useAuth();
 
-  if (!isLoggedIn) {
-    return <Redirect href="/login" />;
+  if (loading) return <Splash />;
+
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
   }
 
   return <Redirect href="/home" />;

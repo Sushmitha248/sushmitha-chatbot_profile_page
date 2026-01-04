@@ -2,6 +2,8 @@ import "../global.css";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { useEffect } from "react";
+import { AppProviders } from "../context/AppProviders";
+import Toast from "react-native-toast-message";
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -18,15 +20,9 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      {/* ENTRY */}
-      <Stack.Screen name="index" />
-
-      {/* AUTH FLOW */}
-      <Stack.Screen name="(auth)" />
-
-      {/* MAIN APP */}
-      <Stack.Screen name="(tabs)" />
-    </Stack>
+    <AppProviders>
+      <Stack screenOptions={{ headerShown: false }} />
+      <Toast />
+    </AppProviders>
   );
 }

@@ -8,13 +8,44 @@ import {
   Image,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Toast from "react-native-toast-message";
+import { useAuth } from "@/context/auth/AuthContext";
 
 export default function ForgotPassword() {
   const router = useRouter();
+  const { forgotPassword, loading, error, clearError } = useAuth();
+
   const [email, setEmail] = useState("");
 
-  const disabled = !email;
+  const disabled = !email || loading;
+
+  // ERROR
+  useEffect(() => {
+    if (error) {
+      Toast.show({
+        type: "error",
+        text1: error,
+      });
+      clearError();
+    }
+  }, [error]);
+
+  // HANDLER
+  const handleReset = async () => {
+    try {
+      await forgotPassword(email);
+      // success toast
+      Toast.show({
+        type: "success",
+        text1: "Reset link sent",
+        text2: "Check your email to reset your password",
+      });
+
+    } catch {
+      // error already handled via toast
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -49,7 +80,10 @@ export default function ForgotPassword() {
             </Text>
             <TextInput
               value={email}
-              onChangeText={setEmail}
+              onChangeText={text => {
+                setEmail(text);
+                clearError();
+              }}
               keyboardType="email-address"
               autoCapitalize="none"
               placeholder="you@example.com"
@@ -62,12 +96,13 @@ export default function ForgotPassword() {
           <View className="bg-black/30 rounded-xl">
             <Pressable
               disabled={disabled}
+              onPress={handleReset}
               className={`py-4 rounded-xl -translate-y-1 ${
                 disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
               }`}
             >
               <Text className="text-[#121520] text-center font-semibold font-secondFont">
-                Send reset link
+                {loading ? "Sending..." : "Send reset link"}
               </Text>
             </Pressable>
           </View>

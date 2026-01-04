@@ -15,35 +15,36 @@ import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useEffect, useRef, useState } from "react";
 import { useKeyboard } from "../hooks/useKeyboard";
+import { ChatSidebar } from "../components/sidebar/ChatSidebar";
 import { useRouter } from "expo-router";
+import { useChat } from "@/context/chat/ChatContext";
+
 
 const { width } = Dimensions.get("window");
 const SIDEBAR_WIDTH = width * 0.75;
 const CONTENT_SHIFT = SIDEBAR_WIDTH * 0.25;
 
-/* dummy chat titles */
-const chats = [
-  { id: "1", title: "Health tips for winter" },
-  { id: "2", title: "Workout & diet plan" },
-  { id: "3", title: "Mental health advice" },
-];
-
 const HomeScreen = () => {
-  const router = useRouter();
   const [message, setMessage] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Keyboard
+  // KEYBOARD
   const keyboardHeight = useKeyboard();
 
-  // Animations
+  // CREATE CHAT
+  const router = useRouter();
+  const { createChat } = useChat();
+
+  // ANIMATIONS
   const inputTranslateY = useRef(new Animated.Value(-8)).current;
   const centerTranslateY = useRef(new Animated.Value(0)).current;
 
-  const sidebarX = useRef(new Animated.Value(-SIDEBAR_WIDTH)).current;
+  const sidebarX = useRef(
+    new Animated.Value(-SIDEBAR_WIDTH)
+  ).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
   const contentX = useRef(new Animated.Value(0)).current;
-
+  
   useEffect(() => {
     Animated.parallel([
       Animated.timing(inputTranslateY, {
@@ -61,6 +62,7 @@ const HomeScreen = () => {
     ]).start();
   }, [keyboardHeight]);
 
+  // SIDEBAR HANDLERS
   const openSidebar = () => {
     setSidebarOpen(true);
     Animated.parallel([
@@ -107,50 +109,13 @@ const HomeScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-[#121520]">
       {/* SIDEBAR */}
-      <Animated.View
-        style={{
-          transform: [{ translateX: sidebarX }],
-          width: SIDEBAR_WIDTH,
-        }}
-        className="absolute left-0 top-0 bottom-0 bg-[#0b0d16] pt-20 px-4 z-20"
-      >
-        <Text className="text-white text-lg mb-4 font-titleFont">
-          Chats
-        </Text>
-
-        {chats.map((chat) => (
-          <Pressable
-            key={chat.id}
-            className="py-3 border-b border-gray-700"
-            onPress={() => {
-              closeSidebar();
-              router.push({
-                pathname: "/(chat)/[chatId]",
-                params: { chatId: chat.id },
-              });
-            }}
-          >
-            <Text className="text-white font-secondFont">
-              {chat.title}
-            </Text>
-          </Pressable>
-        ))}
-
-        <Pressable
-          className="mt-auto flex-row items-center py-4"
-          onPress={() => {
-            closeSidebar();
-            router.push("/profile");
-          }}
-        >
-          <FontAwesome5 name="user-circle" size={22} color="white" />
-          <Text className="text-white ml-3 font-secondFont">
-            Profile
-          </Text>
-        </Pressable>
-      </Animated.View>
+      <ChatSidebar
+        sidebarX={sidebarX}
+        width={SIDEBAR_WIDTH}
+        closeSidebar={closeSidebar}
+      />
 
       {/* MAIN CONTENT */}
       <Animated.View
@@ -186,7 +151,11 @@ const HomeScreen = () => {
             </View>
 
             <View className="absolute -right-3 mt-3">
-              <Entypo name="circle-with-plus" size={22} color="white" />
+              <Entypo
+                name="circle-with-plus"
+                size={22}
+                color="white"
+              />
             </View>
           </Pressable>
         </View>
@@ -194,7 +163,7 @@ const HomeScreen = () => {
         {/* CENTER CONTENT */}
         <Animated.View
           style={{ transform: [{ translateY: centerTranslateY }] }}
-          className="flex-1 items-center justify-center gap-4 px-6 mb-36"
+          className="flex-1 items-center justify-center gap-2 px-6 mb-36"
         >
           <View className="flex-row items-center gap-2 bg-secondary px-4 py-2 rounded-2xl">
             <Text className="bg-title text-white text-[10px] font-secondFont">
@@ -224,8 +193,8 @@ const HomeScreen = () => {
             right: 0,
           }}
         >
-          <View className="px-4 pb-6 mb-6 bg-background">
-            <View className="relative bg-secondary rounded-xl">
+          <View className="px-4 pb-6 mb-2 bg-[#121520]">
+            <View className="relative bg-[#1B1E2C] rounded-xl">
               <TextInput
                 value={message}
                 onChangeText={setMessage}
@@ -237,7 +206,11 @@ const HomeScreen = () => {
 
               <View className="absolute bottom-3 left-4 right-4 flex-row justify-between">
                 <View className="flex-row items-center">
-                  <FontAwesome5 name="plus-square" size={22} color="gray" />
+                  <FontAwesome5
+                    name="plus-square"
+                    size={22}
+                    color="gray"
+                  />
                   <MaterialCommunityIcons
                     name="shape-square-plus"
                     size={26}
@@ -248,12 +221,22 @@ const HomeScreen = () => {
 
                 <Pressable
                   onPress={() => {
-                    if (!message.trim()) return;
+                    const text = message.trim();
+                    if (!text) return;
+
+                    const chatId = createChat(text);
+
                     setMessage("");
                     Keyboard.dismiss();
+
+                    router.push(`/(chat)/${chatId}`);
                   }}
                 >
-                  <FontAwesome name="send" size={22} color="white" />
+                  <FontAwesome
+                    name="send"
+                    size={22}
+                    color="white"
+                  />
                 </Pressable>
               </View>
             </View>
@@ -261,7 +244,7 @@ const HomeScreen = () => {
         </Animated.View>
       </Animated.View>
 
-      {/* GREY OVERLAY ON MOVED SCREEN */}
+      {/* OVERLAY */}
       {sidebarOpen && (
         <Pressable
           className="absolute inset-0 z-10"
