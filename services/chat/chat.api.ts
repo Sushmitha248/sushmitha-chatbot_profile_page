@@ -1,48 +1,43 @@
 import { Chat, Message } from "@/context/chat/chat.types";
-
-const BASE_URL = "https://api.nirvoenx.com";
+import { mvpBackendClient } from "@/services/client";
+import { API_ROUTES } from "@/constants/api";
 
 export const chatApi = {
   async getChats(): Promise<Chat[]> {
-    return request<Chat[]>(`${BASE_URL}/chats`);
+    try {
+      const response = await mvpBackendClient.get<any>('/chats', { includeAuth: false });
+      return response.data || [];
+    } catch (error) {
+      console.error('Error fetching chats:', error);
+      return [];
+    }
   },
 
   async getMessages(chatId: string): Promise<Message[]> {
-    return request<Message[]>(`${BASE_URL}/chats/${chatId}`);
+    try {
+      const response = await mvpBackendClient.get<any>(`/chats/${chatId}`, { includeAuth: false });
+      return response.data || [];
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      return [];
+    }
   },
 
   async sendMessage(chatId: string, content: string): Promise<Message> {
-    return request<Message>(`${BASE_URL}/message`, {
-      method: "POST",
-      body: { chatId, content },
-    });
+    try {
+      const response = await mvpBackendClient.post<any>(
+        '/messages',
+        { chatId, content },
+        { includeAuth: false }
+      );
+      return response.data || {
+        id: Date.now().toString(),
+        content,
+        timestamp: new Date().toISOString(),
+        sender: 'user',
+      };
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : 'Failed to send message');
+    }
   },
 };
-
-// REQUEST HANDLER
-async function request<T>(
-  url: string,
-  options?: {
-    method?: "GET" | "POST" | "PUT" | "DELETE";
-    body?: any;
-    token?: string;
-  }
-): Promise<T> {
-  const res = await fetch(url, {
-    method: options?.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      // Authorization: `Bearer ${options?.token}`,
-    },
-    body: options?.body ? JSON.stringify(options.body) : undefined,
-  });
-
-  if (!res.ok) {
-    const error = await res.text();
-    throw new Error(error || "API Error");
-  }
-
-  if (res.status === 204) return undefined as T;
-
-  return (await res.json()) as T;
-}
