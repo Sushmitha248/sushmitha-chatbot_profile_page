@@ -4,7 +4,7 @@ const API_ENDPOINTS = {
   development: {
     backend: "http://localhost:8080",
     mvpBackend: "http://localhost:9000",
-    mvpServer: "http://localhost:3001",
+    mvpServer: "http://localhost:4000",
   },
   staging: {
     backend: "https://api-staging.nirveonx.com",
@@ -13,8 +13,8 @@ const API_ENDPOINTS = {
   },
   production: {
     backend: "https://api.nirveonx.com",
-    mvpBackend: "https://mvp-backend.nirveonx.com",
-    mvpServer: "https://mvp-server.nirveonx.com",
+    mvpBackend: "https://nirveonx-mvp-backend.onrender.com",
+    mvpServer: "https://nirveonx-mvp.onrender.com",
   },
 };
 
@@ -31,7 +31,7 @@ export const API_BASE_URLS = {
 export const API_ROUTES = {
   auth: {
     login: "/auth/login",
-    signup: "/auth/signup",
+    signup: "/auth/local", // Backend uses /auth/local for registration
     logout: "/auth/logout",
     profile: "/auth/profile",
     googleAuth: "/auth/google",

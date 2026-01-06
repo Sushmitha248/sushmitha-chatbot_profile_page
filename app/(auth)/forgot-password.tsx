@@ -50,10 +50,10 @@ export default function ForgotPassword() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-[#121520] px-6"
+      className="flex-1 bg-background px-6"
     >
       <View className="flex-1 justify-center">
-        <View className="bg-[#1B1E2C] rounded-3xl px-6 py-8">
+        <View className="bg-white/[0.03] border border-white/[0.08] rounded-3xl px-6 py-8">
           {/* HEADER */}
           <View className="mb-10 items-center">
             <Image
@@ -87,30 +87,28 @@ export default function ForgotPassword() {
               keyboardType="email-address"
               autoCapitalize="none"
               placeholder="you@example.com"
-              placeholderTextColor="#525252"
-              className="bg-[#121520] text-white px-4 py-4 rounded-xl font-secondFont"
+              placeholderTextColor="rgba(255, 255, 255, 0.3)"
+              className="bg-white/[0.05] text-white px-4 py-4 rounded-xl border border-white/[0.08] focus:border-[#4ACB8A]/50 font-secondFont"
             />
           </View>
 
           {/* RESET BUTTON */}
-          <View className="bg-black/30 rounded-xl">
-            <Pressable
-              disabled={disabled}
-              onPress={handleReset}
-              className={`py-4 rounded-xl -translate-y-1 ${
-                disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
-              }`}
-            >
-              <Text className="text-[#121520] text-center font-semibold font-secondFont">
-                {loading ? "Sending..." : "Send reset link"}
-              </Text>
-            </Pressable>
-          </View>
+          <Pressable
+            disabled={disabled}
+            onPress={handleReset}
+            className={`py-4 rounded-xl ${
+              disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
+            }`}
+          >
+            <Text className="text-background text-center font-semibold font-secondFont">
+              {loading ? "Sending..." : "Send reset link"}
+            </Text>
+          </Pressable>
 
           {/* FOOTER */}
           <View className="mt-8 pt-6 border-t border-white/10">
             <Pressable onPress={() => router.push("../login")}>
-              <Text className="text-[#a9a6a6] text-center font-secondFont">
+              <Text className="text-white/60 text-center font-secondFont">
                 Back to{" "}
                 <Text className="text-[#4ACB8A] font-semibold">
                   Sign in

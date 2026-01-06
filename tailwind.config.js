@@ -5,8 +5,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "#121520",
+        background: "#0A0A0A", // Deep matte black
+        foreground: "#EDEDED", // Off-white
+        card: "#1F1F1F", // Lighter matte for cards
         primary: {
+          DEFAULT: "#FFFFFF",
           title: "#4ACB8A",
           50: "#f0f9ff",
           100: "#e0f2fe",
@@ -20,6 +23,7 @@ module.exports = {
           900: "#0c4a6e",
         },
         secondary: {
+          DEFAULT: "#1F1F1F",
           50: "#faf5ff",
           100: "#f3e8ff",
           200: "#e9d5ff",
@@ -31,12 +35,37 @@ module.exports = {
           800: "#6b21a8",
           900: "#581c87",
         },
-       
-      },
-       fontFamily: {
-          titleFont: ["JejuMyeongjo"],
-          secondFont : ["Inter"],
+        glass: {
+          border: "rgba(255, 255, 255, 0.08)",
+          bg: "rgba(255, 255, 255, 0.03)",
+          hover: "rgba(255, 255, 255, 0.05)",
         },
+        brand: {
+          blue: "#A8C5DA",
+          purple: "#D0BCFF",
+          red: "#FFB4AB",
+          green: "#BCEBE2",
+        },
+      },
+      fontFamily: {
+        titleFont: ["JejuMyeongjo"],
+        secondFont: ["Inter"],
+      },
+      animation: {
+        "fade-in": "fadeIn 0.8s ease-out forwards",
+        "slide-up": "slideUp 0.8s ease-out forwards",
+        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      },
+      keyframes: {
+        fadeIn: {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        slideUp: {
+          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
     },
   },
   plugins: [],

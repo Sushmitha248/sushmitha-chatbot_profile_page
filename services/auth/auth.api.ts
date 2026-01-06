@@ -1,7 +1,7 @@
 import { User } from "@/context/auth/auth.types";
 import { backendClient } from "@/services/client";
 import { API_ROUTES } from "@/constants/api";
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from "expo-secure-store";
 
 type AuthResponse = {
   user: User;
@@ -10,30 +10,31 @@ type AuthResponse = {
 
 const saveAuthToken = async (token: string) => {
   try {
-    await SecureStore.setItemAsync('authToken', token);
+    await SecureStore.setItemAsync("authToken", token);
   } catch (error) {
-    console.error('Failed to save auth token:', error);
+    console.error("Failed to save auth token:", error);
   }
 };
 
 const clearAuthToken = async () => {
   try {
-    await SecureStore.deleteItemAsync('authToken');
+    await SecureStore.deleteItemAsync("authToken");
   } catch (error) {
-    console.error('Failed to clear auth token:', error);
+    console.error("Failed to clear auth token:", error);
   }
 };
 
 export const authApi = {
-  async login(
-    email: string,
-    password: string
-  ): Promise<AuthResponse> {
+  async login(email: string, password: string): Promise<AuthResponse> {
     try {
-      const response = await backendClient.post<any>(API_ROUTES.auth.login, {
-        email,
-        password,
-      }, { includeAuth: false });
+      const response = await backendClient.post<any>(
+        API_ROUTES.auth.login,
+        {
+          username: email, // Backend expects 'username' field
+          password,
+        },
+        { includeAuth: false }
+      );
 
       if (response.token) {
         await saveAuthToken(response.token);
@@ -41,14 +42,14 @@ export const authApi = {
 
       return {
         user: response.user || {
-          id: response.userId || '',
+          id: response.userId || "",
           email: email,
-          name: response.firstName || email.split('@')[0],
+          name: response.firstName || email.split("@")[0],
         },
-        token: response.token || '',
+        token: response.token || "",
       };
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Login failed');
+      throw new Error(error instanceof Error ? error.message : "Login failed");
     }
   },
 
@@ -58,11 +59,15 @@ export const authApi = {
     password: string
   ): Promise<AuthResponse> {
     try {
-      const response = await backendClient.post<any>(API_ROUTES.auth.signup, {
-        firstName: name,
-        email,
-        password,
-      }, { includeAuth: false });
+      const response = await backendClient.post<any>(
+        API_ROUTES.auth.signup,
+        {
+          firstName: name,
+          username: email, // Backend expects 'username' field
+          password,
+        },
+        { includeAuth: false }
+      );
 
       if (response.token) {
         await saveAuthToken(response.token);
@@ -70,14 +75,14 @@ export const authApi = {
 
       return {
         user: response.user || {
-          id: response.userId || '',
+          id: response.userId || "",
           email: email,
           name: name,
         },
-        token: response.token || '',
+        token: response.token || "",
       };
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Signup failed');
+      throw new Error(error instanceof Error ? error.message : "Signup failed");
     }
   },
 
@@ -85,11 +90,13 @@ export const authApi = {
     try {
       await backendClient.post(
         API_ROUTES.auth.forgotPassword,
-        { email },
+        { username: email }, // Backend expects 'username' field
         { includeAuth: false }
       );
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Request failed');
+      throw new Error(
+        error instanceof Error ? error.message : "Request failed"
+      );
     }
   },
 
@@ -106,12 +113,14 @@ export const authApi = {
     try {
       const response = await backendClient.get<any>(API_ROUTES.auth.profile);
       return {
-        id: response._id || response.id || '',
-        email: response.email || '',
-        name: response.firstName || response.username || '',
+        id: response._id || response.id || "",
+        email: response.email || "",
+        name: response.firstName || response.username || "",
       };
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Failed to fetch profile');
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to fetch profile"
+      );
     }
   },
 };

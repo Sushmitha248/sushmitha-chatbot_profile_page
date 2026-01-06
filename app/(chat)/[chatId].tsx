@@ -9,6 +9,8 @@ import {
   Dimensions,
   ScrollView,
   Image,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -38,6 +40,7 @@ export default function ChatScreen() {
   // LOCAL STATE
   const [message, setMessage] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   // KEYBOARD
   const keyboardHeight = useKeyboard();
@@ -173,75 +176,82 @@ export default function ChatScreen() {
           <View className="absolute top-12 left-0 right-0 h-[0.1px] bg-gray-600" />
         </View>
 
-        {/* CENTER */}
-        {shouldShowCenter && (
-          <Animated.View
-            style={{
-              transform: [{ translateY: centerTranslateY }],
-              opacity: centerOpacity,
-            }}
-            className="flex-1 items-center justify-center gap-2 px-6 mt-48"
-          >
-            <View className="flex-row items-center bg-secondary px-4 py-2 rounded-2xl">
-              <Text className="bg-title text-white text-[10px] font-secondFont">
-                Pro plan
-              </Text>
-              <Entypo name="dot-single" size={24} color="#525252" />
-              <Text className="text-primary-title text-[10px] font-secondFont">
-                Upgrade
-              </Text>
-            </View>
-
-            <Text className="text-3xl text-white text-center font-titleFont">
-              One AI,{" "}
-              <Text className="text-primary-title font-titleFont">
-                Infinite care
-              </Text>
-            </Text>
-          </Animated.View>
-        )}
-
-        {/* CHAT MESSAGES */}
-        <ScrollView className="flex-1 px-4 mb-32 mt-6">
-          {currentMessages.map((msg) => (
-            <View
-              key={msg.id}
-              className={`mb-2 ${
-                msg.role === "user" ? "items-end" : "items-start"
-              }`}
+        {/* CHAT AREA - Proper keyboard handling */}
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1"
+          keyboardVerticalOffset={0}
+        >
+          {/* CENTER - Empty state */}
+          {shouldShowCenter && (
+            <Animated.View
+              style={{
+                transform: [{ translateY: centerTranslateY }],
+                opacity: centerOpacity,
+              }}
+              className="flex-1 items-center justify-center gap-2 px-6"
             >
-              <View
-                className={`rounded-2xl px-4 py-3 max-w-[85%] ${
-                  msg.role === "user"
-                    ? "bg-[#1B1E2C] rounded-lg"
-                    : "bg-secondary-inputbg rounded-bl-sm"
-                }`}
-              >
-                <Text className="text-white text-sm font-secondFont">
-                  {msg.content}
+              <View className="flex-row items-center bg-secondary px-4 py-2 rounded-2xl">
+                <Text className="bg-title text-white text-[10px] font-secondFont">
+                  Pro plan
+                </Text>
+                <Entypo name="dot-single" size={24} color="#525252" />
+                <Text className="text-primary-title text-[10px] font-secondFont">
+                  Upgrade
                 </Text>
               </View>
-            </View>
-          ))}
-        </ScrollView>
 
-        {/* INPUT */}
-        <Animated.View
-          style={{
-            transform: [{ translateY: inputTranslateY }],
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-          }}
-        >
-          <View className="px-4 pb-6 mb-2 bg-background">
-            <View className="relative bg-[#1B1E2C] rounded-xl">
+              <Text className="text-3xl text-white text-center font-titleFont">
+                One AI,{" "}
+                <Text className="text-primary-title font-titleFont">
+                  Infinite care
+                </Text>
+              </Text>
+            </Animated.View>
+          )}
+
+          {/* CHAT MESSAGES */}
+          {!shouldShowCenter && (
+            <ScrollView 
+              ref={scrollViewRef}
+              className="flex-1 px-4"
+              contentContainerStyle={{ paddingBottom: 16, paddingTop: 8 }}
+              onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+              showsVerticalScrollIndicator={false}
+            >
+              {currentMessages.map((msg) => (
+                <View
+                  key={msg.id}
+                  className={`mb-3 ${
+                    msg.role === "user" ? "items-end" : "items-start"
+                  }`}
+                >
+                  <View
+                    className={`rounded-2xl px-4 py-3 max-w-[85%] ${
+                      msg.role === "user"
+                        ? "bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-[#3B82F6] rounded-br-sm"
+                        : "bg-[#1E2235] rounded-bl-sm border border-[#2A2F45]"
+                    }`}
+                  >
+                    <Text className={`text-sm font-secondFont leading-5 ${
+                      msg.role === "user" ? "text-white" : "text-gray-200"
+                    }`}>
+                      {msg.content}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+          )}
+
+          {/* INPUT - Fixed at bottom */}
+          <View className="px-4 pb-6 pt-2 bg-[#121520] border-t border-[#1E2235]">
+            <View className="relative bg-[#1B1E2C] rounded-2xl border border-[#2A2F45]">
               <TextInput
                 value={message}
                 onChangeText={setMessage}
                 placeholder="Ask anything about healthcare !"
-                placeholderTextColor="gray"
+                placeholderTextColor="#6B7280"
                 multiline
                 editable={!sidebarOpen}
                 onFocus={() => {
@@ -251,6 +261,7 @@ export default function ChatScreen() {
                     easing: Easing.out(Easing.cubic),
                     useNativeDriver: true,
                   }).start();
+                  setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
                 }}
                 onBlur={() => {
                   Animated.timing(centerTranslateY, {
@@ -260,18 +271,21 @@ export default function ChatScreen() {
                     useNativeDriver: true,
                   }).start();
                 }}
-                className="text-white text-base px-5 pt-4 pb-16 font-secondFont"
+                className="text-white text-base px-5 pt-4 pb-14 font-secondFont min-h-[60px] max-h-[120px]"
               />
 
-              <View className="absolute bottom-3 left-5 right-4 flex-row justify-between">
+              <View className="absolute bottom-3 left-5 right-4 flex-row justify-between items-center">
                 <View className="flex-row items-center">
-                  <FontAwesome5 name="plus-square" size={22} color="gray" />
-                  <MaterialCommunityIcons
-                    name="shape-square-plus"
-                    size={26}
-                    color="gray"
-                    style={{ marginLeft: 12 }}
-                  />
+                  <Pressable className="p-2">
+                    <FontAwesome5 name="plus-square" size={20} color="#6B7280" />
+                  </Pressable>
+                  <Pressable className="p-2 ml-1">
+                    <MaterialCommunityIcons
+                      name="shape-square-plus"
+                      size={24}
+                      color="#6B7280"
+                    />
+                  </Pressable>
                 </View>
 
                 <Pressable
@@ -288,13 +302,14 @@ export default function ChatScreen() {
                     setMessage("");
                     Keyboard.dismiss();
                   }}
+                  className={`p-3 rounded-full ${message.trim() ? 'bg-[#3B82F6]' : 'bg-[#2A2F45]'}`}
                 >
-                  <FontAwesome name="send" size={22} color="white" />
+                  <FontAwesome name="send" size={18} color={message.trim() ? "white" : "#6B7280"} />
                 </Pressable>
               </View>
             </View>
           </View>
-        </Animated.View>
+        </KeyboardAvoidingView>
       </Animated.View>
 
       {/* OVERLAY */}
