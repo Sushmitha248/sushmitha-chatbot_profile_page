@@ -2,7 +2,7 @@ const API_ENV = process.env.EXPO_PUBLIC_API_ENV || "development";
 
 const API_ENDPOINTS = {
   development: {
-    backend: "http://localhost:8080",
+    backend: "http://localhost:3000",
     mvpBackend: "http://localhost:9000",
     mvpServer: "http://localhost:4000",
   },
@@ -12,7 +12,10 @@ const API_ENDPOINTS = {
     mvpServer: "https://mvp-server-staging.nirveonx.com",
   },
   production: {
-    backend: "https://api.nirveonx.com",
+    // Uses existing N-Backend
+    backend:
+      process.env.EXPO_PUBLIC_BACKEND_URL ||
+      "https://n-backend-0gv7.onrender.com",
     mvpBackend: "https://nirveonx-mvp-backend.onrender.com",
     mvpServer: "https://nirveonx-mvp.onrender.com",
   },
@@ -31,10 +34,10 @@ export const API_BASE_URLS = {
 export const API_ROUTES = {
   auth: {
     login: "/auth/login",
-    signup: "/auth/local", // Original N-Backend route
+    signup: "/auth/register",
     logout: "/auth/logout",
     profile: "/auth/user",
-    googleAuth: "/auth/google",
+    googleAuth: "/auth/google/mobile",
     forgotPassword: "/auth/forgot-password",
     resetPassword: "/auth/reset-password",
   },

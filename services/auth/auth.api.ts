@@ -45,21 +45,27 @@ export const authApi = {
         { includeAuth: false }
       );
 
-      // Original N-Backend returns { message, user: { id, firstName, username } }
-      const userData = response.user || response;
+      if (response.token) {
+        await saveAuthToken(response.token);
+      }
 
       return {
         user: {
-          id: userData._id || userData.id || "",
-          email: userData.username || email,
-          name: userData.firstName || userData.name || email.split("@")[0],
-          firstName: userData.firstName,
+          id: response.user?.id || "",
+          email: response.user?.email || email,
+          name:
+            response.user?.name ||
+            response.user?.firstName ||
+            email.split("@")[0],
+          firstName: response.user?.firstName,
+          lastName: response.user?.lastName,
+          avatarUrl: response.user?.avatarUrl,
+          plan: response.user?.plan || "free",
         },
-        token: response.token || "", // May be empty for session-based auth
+        token: response.token || "",
       };
-    } catch (error: any) {
-      const message = error?.message || "Login failed";
-      throw new Error(message);
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : "Login failed");
     }
   },
 
@@ -69,31 +75,43 @@ export const authApi = {
     password: string
   ): Promise<AuthResponse> {
     try {
+      // Split name into first and last name
+      const nameParts = name.trim().split(" ");
+      const firstName = nameParts[0];
+      const lastName = nameParts.slice(1).join(" ") || undefined;
+
       const response = await backendClient.post<any>(
         API_ROUTES.auth.signup,
         {
-          firstName: name,
-          username: email.toLowerCase(),
+          firstName,
+          lastName,
+          email: email.toLowerCase(),
           password,
         },
         { includeAuth: false }
       );
 
-      // Original N-Backend returns { user: { ... } }
-      const userData = response.user || response;
+      if (response.token) {
+        await saveAuthToken(response.token);
+      }
 
       return {
         user: {
-          id: userData._id || userData.id || "",
-          email: userData.username || email,
-          name: userData.firstName || name,
-          firstName: userData.firstName || name,
+          id: response.user?.id || "",
+          email: response.user?.email || email,
+          name: response.user?.name || name,
+          firstName: response.user?.firstName || firstName,
+          lastName: response.user?.lastName || lastName,
+          plan: response.user?.plan || "free",
         },
         token: response.token || "",
       };
     } catch (error: any) {
-      const message = error?.message || error?.msg || "Signup failed";
-      throw new Error(message);
+      // Handle password validation errors
+      if (error.errors) {
+        throw new Error(error.errors.join(", "));
+      }
+      throw new Error(error.message || "Signup failed");
     }
   },
 
@@ -104,14 +122,16 @@ export const authApi = {
         { username: email.toLowerCase() },
         { includeAuth: false }
       );
-    } catch (error: any) {
-      throw new Error(error?.message || "Request failed");
+    } catch (error) {
+      throw new Error(
+        error instanceof Error ? error.message : "Request failed"
+      );
     }
   },
 
   async logout(): Promise<void> {
     try {
-      await backendClient.get(API_ROUTES.auth.logout);
+      await backendClient.post(API_ROUTES.auth.logout, {});
     } catch (error) {
       // Ignore logout errors
     } finally {
@@ -122,17 +142,56 @@ export const authApi = {
   async getProfile(): Promise<User> {
     try {
       const response = await backendClient.get<any>(API_ROUTES.auth.profile);
-      const userData = response.user || response;
+      return {
+        id: response.user?.id || "",
+        email: response.user?.email || "",
+        name: response.user?.name || response.user?.firstName || "",
+        firstName: response.user?.firstName,
+        lastName: response.user?.lastName,
+        avatarUrl: response.user?.avatarUrl,
+        plan: response.user?.plan || "free",
+      };
+    } catch (error) {
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to fetch profile"
+      );
+    }
+  },
+
+  async googleAuth(googleData: {
+    googleId: string;
+    email: string;
+    firstName?: string;
+    lastName?: string;
+    avatarUrl?: string;
+  }): Promise<AuthResponse> {
+    try {
+      const response = await backendClient.post<any>(
+        "/auth/google/mobile",
+        googleData,
+        { includeAuth: false }
+      );
+
+      if (response.token) {
+        await saveAuthToken(response.token);
+      }
 
       return {
-        id: userData._id || userData.id || "",
-        email: userData.username || userData.email || "",
-        name: userData.firstName || userData.name || "",
-        firstName: userData.firstName,
-        avatarUrl: userData.avatar || userData.avatarUrl,
+        user: {
+          id: response.user?.id || "",
+          email: response.user?.email || googleData.email,
+          name: response.user?.name || googleData.firstName || "",
+          firstName: response.user?.firstName || googleData.firstName,
+          lastName: response.user?.lastName || googleData.lastName,
+          avatarUrl: response.user?.avatarUrl || googleData.avatarUrl,
+          plan: response.user?.plan || "free",
+        },
+        token: response.token || "",
       };
-    } catch (error: any) {
-      throw new Error(error?.message || "Failed to fetch profile");
+    } catch (error) {
+      throw new Error(
+        error instanceof Error ? error.message : "Google auth failed"
+      );
     }
   },
 };
