@@ -29,7 +29,7 @@ export default function Signup() {
 
   // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(30)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
 
   const disabled = !name || !email || !password || !confirmPassword || loading;
 
@@ -37,12 +37,12 @@ export default function Signup() {
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 500,
+        duration: 600,
         useNativeDriver: true,
       }),
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 500,
+        duration: 600,
         useNativeDriver: true,
       }),
     ]).start();
@@ -70,46 +70,48 @@ export default function Signup() {
     try {
       await signup(name, email, password);
     } catch {
-      // error already handled via toast
+      // error handled via toast
     }
   };
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-[#0D1117]"
+      className="flex-1 bg-[#0A0E14]"
     >
-      <StatusBar barStyle="light-content" backgroundColor="#0D1117" />
+      <StatusBar barStyle="light-content" backgroundColor="#0A0E14" />
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Header with Logo */}
-        <Animated.View
-          style={{ opacity: fadeAnim }}
-          className="items-center pt-12 pb-6"
-        >
-          <Image
-            source={require("../../assets/images/logo.png")}
-            className="w-14 h-14"
-            resizeMode="contain"
-          />
-        </Animated.View>
+        <View className="flex-1 justify-center px-6 py-8">
+          {/* Card */}
+          <Animated.View
+            style={{
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
+            }}
+            className="bg-[#12171F]/80 border border-[#1E2530] rounded-3xl px-6 py-8"
+          >
+            {/* Header */}
+            <View className="items-center mb-6">
+              <Image
+                source={require("../../assets/images/logo.png")}
+                className="w-12 h-12 mb-4"
+                resizeMode="contain"
+              />
+              <Text className="text-white text-2xl font-bold tracking-tight mb-1">
+                Create account
+              </Text>
+              <Text className="text-[#6B7280] text-sm">
+                Join NirveonX today
+              </Text>
+            </View>
 
-        {/* Form Card */}
-        <Animated.View
-          style={{
-            opacity: fadeAnim,
-            transform: [{ translateY: slideAnim }],
-          }}
-          className="flex-1 px-6"
-        >
-          {/* White Card */}
-          <View className="bg-white rounded-2xl p-6 shadow-lg">
-            {/* Name Field */}
+            {/* Name */}
             <View className="mb-4">
-              <Text className="text-[#0D1117] text-sm font-medium mb-2">
+              <Text className="text-[#9CA3AF] text-xs uppercase tracking-wider mb-2 ml-1">
                 Full Name
               </Text>
               <TextInput
@@ -119,15 +121,15 @@ export default function Signup() {
                   clearError();
                 }}
                 autoCapitalize="words"
-                placeholder="Enter your name"
-                placeholderTextColor="#9CA3AF"
-                className="bg-[#F3F4F6] text-[#0D1117] px-4 py-3.5 rounded-lg text-base"
+                placeholder="Your name"
+                placeholderTextColor="#4B5563"
+                className="bg-[#0D1117] text-white px-4 py-4 rounded-xl border border-[#1E2530] text-base"
               />
             </View>
 
-            {/* Email Field */}
+            {/* Email */}
             <View className="mb-4">
-              <Text className="text-[#0D1117] text-sm font-medium mb-2">
+              <Text className="text-[#9CA3AF] text-xs uppercase tracking-wider mb-2 ml-1">
                 Email
               </Text>
               <TextInput
@@ -139,15 +141,15 @@ export default function Signup() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                placeholder="Enter your email"
-                placeholderTextColor="#9CA3AF"
-                className="bg-[#F3F4F6] text-[#0D1117] px-4 py-3.5 rounded-lg text-base"
+                placeholder="you@example.com"
+                placeholderTextColor="#4B5563"
+                className="bg-[#0D1117] text-white px-4 py-4 rounded-xl border border-[#1E2530] text-base"
               />
             </View>
 
-            {/* Password Field */}
+            {/* Password */}
             <View className="mb-4">
-              <Text className="text-[#0D1117] text-sm font-medium mb-2">
+              <Text className="text-[#9CA3AF] text-xs uppercase tracking-wider mb-2 ml-1">
                 Password
               </Text>
               <View className="relative">
@@ -159,8 +161,8 @@ export default function Signup() {
                   }}
                   secureTextEntry={!showPassword}
                   placeholder="Create a password"
-                  placeholderTextColor="#9CA3AF"
-                  className="bg-[#F3F4F6] text-[#0D1117] px-4 py-3.5 rounded-lg text-base pr-12"
+                  placeholderTextColor="#4B5563"
+                  className="bg-[#0D1117] text-white px-4 py-4 rounded-xl border border-[#1E2530] text-base pr-12"
                 />
                 <Pressable
                   onPress={() => setShowPassword((prev) => !prev)}
@@ -169,15 +171,15 @@ export default function Signup() {
                   <Entypo
                     name={showPassword ? "eye-with-line" : "eye"}
                     size={20}
-                    color="#9CA3AF"
+                    color="#6B7280"
                   />
                 </Pressable>
               </View>
             </View>
 
-            {/* Confirm Password Field */}
-            <View className="mb-5">
-              <Text className="text-[#0D1117] text-sm font-medium mb-2">
+            {/* Confirm Password */}
+            <View className="mb-6">
+              <Text className="text-[#9CA3AF] text-xs uppercase tracking-wider mb-2 ml-1">
                 Confirm Password
               </Text>
               <View className="relative">
@@ -189,8 +191,8 @@ export default function Signup() {
                   }}
                   secureTextEntry={!showConfirmPassword}
                   placeholder="Confirm your password"
-                  placeholderTextColor="#9CA3AF"
-                  className="bg-[#F3F4F6] text-[#0D1117] px-4 py-3.5 rounded-lg text-base pr-12"
+                  placeholderTextColor="#4B5563"
+                  className="bg-[#0D1117] text-white px-4 py-4 rounded-xl border border-[#1E2530] text-base pr-12"
                 />
                 <Pressable
                   onPress={() => setShowConfirmPassword((prev) => !prev)}
@@ -199,7 +201,7 @@ export default function Signup() {
                   <Entypo
                     name={showConfirmPassword ? "eye-with-line" : "eye"}
                     size={20}
-                    color="#9CA3AF"
+                    color="#6B7280"
                   />
                 </Pressable>
               </View>
@@ -209,27 +211,26 @@ export default function Signup() {
             <Pressable
               disabled={disabled}
               onPress={handleSignup}
-              className={`py-4 rounded-lg ${
-                disabled ? "bg-[#0D1117]/50" : "bg-[#0D1117]"
+              className={`py-4 rounded-xl ${
+                disabled ? "bg-[#4ACB8A]/40" : "bg-[#4ACB8A]"
               }`}
-              style={{ opacity: disabled ? 0.6 : 1 }}
             >
-              <Text className="text-white text-center font-semibold text-base">
+              <Text className="text-[#0A0E14] text-center font-semibold text-base">
                 {loading ? "Creating account..." : "Create account"}
               </Text>
             </Pressable>
-          </View>
+          </Animated.View>
 
-          {/* Login Link */}
-          <View className="mt-6 pb-8">
+          {/* Footer */}
+          <View className="mt-6">
             <Pressable onPress={() => router.push("/(auth)/login")}>
-              <Text className="text-[#8B949E] text-center text-base">
+              <Text className="text-[#6B7280] text-center text-base">
                 Already have an account?{" "}
                 <Text className="text-[#4ACB8A] font-semibold">Sign in</Text>
               </Text>
             </Pressable>
           </View>
-        </Animated.View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

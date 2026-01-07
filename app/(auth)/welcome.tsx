@@ -15,7 +15,7 @@ const { width } = Dimensions.get("window");
 export default function Welcome() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
-  
+
   // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -65,16 +65,15 @@ export default function Welcome() {
 
   const indicatorPosition = indicatorLeft.interpolate({
     inputRange: [0, 1],
-    outputRange: [4, (width - 48) / 2 + 4],
+    outputRange: [4, (width - 56) / 2 + 4],
   });
 
   return (
-    <View className="flex-1 bg-[#0D1117]">
-      <StatusBar barStyle="light-content" backgroundColor="#0D1117" />
-      
+    <View className="flex-1 bg-[#0A0E14]">
+      <StatusBar barStyle="light-content" backgroundColor="#0A0E14" />
+
       {/* Main Content */}
-      <View className="flex-1 items-center justify-center px-6">
-        {/* Logo */}
+      <View className="flex-1 items-center justify-center px-8">
         <Animated.View
           style={{
             opacity: fadeAnim,
@@ -82,19 +81,20 @@ export default function Welcome() {
           }}
           className="items-center"
         >
+          {/* Logo */}
           <Image
             source={require("../../assets/images/logo.png")}
-            className="w-24 h-24 mb-8"
+            className="w-20 h-20 mb-8"
             resizeMode="contain"
           />
-          
+
           {/* Brand Name */}
           <Text className="text-white text-4xl font-bold tracking-tight mb-3">
             NirveonX
           </Text>
-          
+
           {/* Tagline */}
-          <Text className="text-[#8B949E] text-lg font-normal">
+          <Text className="text-[#6B7280] text-lg">
             One AI, <Text className="text-[#4ACB8A]">Infinite care</Text>
           </Text>
         </Animated.View>
@@ -106,10 +106,10 @@ export default function Welcome() {
           opacity: fadeAnim,
           transform: [{ translateY: slideAnim }],
         }}
-        className="px-6 pb-12"
+        className="px-7 pb-12"
       >
         {/* Tab Toggle */}
-        <View className="relative bg-[#161B22] rounded-xl p-1 flex-row mb-6">
+        <View className="relative bg-[#12171F] rounded-2xl p-1 flex-row mb-5 border border-[#1E2530]">
           {/* Animated Indicator */}
           <Animated.View
             style={{
@@ -117,34 +117,34 @@ export default function Welcome() {
               left: indicatorPosition,
               top: 4,
               bottom: 4,
-              width: (width - 48 - 8) / 2,
-              backgroundColor: "#21262D",
-              borderRadius: 8,
+              width: (width - 56 - 8) / 2,
+              backgroundColor: "#1E2530",
+              borderRadius: 12,
             }}
           />
-          
+
           {/* Login Tab */}
           <Pressable
             onPress={() => handleTabChange("login")}
-            className="flex-1 py-3 items-center z-10"
+            className="flex-1 py-4 items-center z-10"
           >
             <Text
               className={`text-base font-semibold ${
-                activeTab === "login" ? "text-white" : "text-[#8B949E]"
+                activeTab === "login" ? "text-white" : "text-[#6B7280]"
               }`}
             >
               Login
             </Text>
           </Pressable>
-          
+
           {/* Signup Tab */}
           <Pressable
             onPress={() => handleTabChange("signup")}
-            className="flex-1 py-3 items-center z-10"
+            className="flex-1 py-4 items-center z-10"
           >
             <Text
               className={`text-base font-semibold ${
-                activeTab === "signup" ? "text-white" : "text-[#8B949E]"
+                activeTab === "signup" ? "text-white" : "text-[#6B7280]"
               }`}
             >
               Sign up
@@ -155,9 +155,9 @@ export default function Welcome() {
         {/* Continue Button */}
         <Pressable
           onPress={handleContinue}
-          className="bg-[#4ACB8A] py-4 rounded-xl active:opacity-80"
+          className="bg-[#4ACB8A] py-4 rounded-2xl active:opacity-80"
         >
-          <Text className="text-[#0D1117] text-center text-base font-semibold">
+          <Text className="text-[#0A0E14] text-center text-base font-semibold">
             Continue
           </Text>
         </Pressable>

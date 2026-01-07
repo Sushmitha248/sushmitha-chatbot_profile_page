@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import Entypo from "@expo/vector-icons/Entypo";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { useChat } from "@/context/chat/ChatContext";
@@ -21,14 +22,10 @@ type Props = {
   closeSidebar: () => void;
 };
 
-export function ChatSidebar({
-  sidebarX,
-  width,
-  closeSidebar,
-}: Props) {
+export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
   const router = useRouter();
 
-  // CONTEXT
+  // Context
   const {
     chats,
     activeChatId,
@@ -45,45 +42,32 @@ export function ChatSidebar({
 
   const { user, isAuthenticated } = useAuth();
 
-  // REFS
+  // Refs
   const chatRefs = useRef<Record<string, any>>({});
 
-  // LOCAL STATE
+  // Local state
   const [menuVisible, setMenuVisible] = useState(false);
   const [selectedChat, setSelectedChat] = useState<any>(null);
   const [menuPos, setMenuPos] = useState({ x: 0, y: 0 });
-
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState("");
 
-  // USER DATA
-  const displayName = isAuthenticated
-    ? user?.name || "User"
-    : "Unknown";
+  // User data
+  const displayName = isAuthenticated ? user?.name || "User" : "Guest";
+  const avatarLetter = displayName.charAt(0).toUpperCase();
 
-  const avatarUrl =
-    isAuthenticated && (user as any)?.avatarUrl
-      ? (user as any).avatarUrl
-      : null;
-
-  const isPro = isAuthenticated && (user as any)?.isPro;
-
-  // SORT (PINNED FIRST)
+  // Sort (pinned first)
   const sortedChats = [...chats].sort((a, b) => {
     if (a.pinned && !b.pinned) return -1;
     if (!a.pinned && b.pinned) return 1;
     return 0;
   });
 
-  // CLOSE ALL FLOATING UI
+  // Close all floating UI
   const closeAll = () => {
     if (isRenaming && selectedChat) {
-      renameChat(
-        selectedChat.id,
-        renameValue.trim() || selectedChat.title
-      );
+      renameChat(selectedChat.id, renameValue.trim() || selectedChat.title);
     }
-
     setIsRenaming(false);
     setMenuVisible(false);
     setSelectedChat(null);
@@ -92,30 +76,41 @@ export function ChatSidebar({
 
   return (
     <>
-      {/* SIDEBAR */}
+      {/* Sidebar */}
       <Animated.View
         style={{ transform: [{ translateX: sidebarX }], width }}
-        className="absolute left-0 top-0 bottom-0 bg-[#0b0d16] z-20"
+        className="absolute left-0 top-0 bottom-0 bg-[#080B10] z-20 border-r border-[#1E2530]"
       >
-        {/* TOP SECTION */}
-        <View className="pt-14 px-4">
-          <Text className="text-white text-xl font-titleFont mb-6">
-            NirveonX
-          </Text>
+        {/* Header */}
+        <View className="pt-14 px-5 pb-4 border-b border-[#1E2530]">
+          <View className="flex-row items-center gap-3">
+            <Image
+              source={require("../../assets/images/logo.png")}
+              className="w-8 h-8"
+              resizeMode="contain"
+            />
+            <Text className="text-white text-xl font-bold">NirveonX</Text>
+          </View>
+        </View>
 
+        {/* Quick Actions */}
+        <View className="px-4 py-4">
           <SidebarItem
             label="New Chat"
-            icon={<Entypo name="plus" size={18} color="white" />}
+            icon={<Entypo name="plus" size={18} color="#4ACB8A" />}
             onPress={() => {
               const id = createChat();
               closeSidebar();
               router.push(`/(chat)/${id}`);
             }}
+            highlight
           />
+
+          <View className="h-3" />
 
           <SidebarItem
             label="CuraForgeX"
-            icon={<Entypo name="leaf" size={18} color="#9ca3af" />}
+            icon={<Ionicons name="leaf" size={18} color="#6B7280" />}
             onPress={() => {
               const id = openCuraForgeX();
               closeSidebar();
@@ -125,8 +120,8 @@ export function ChatSidebar({
 
           <SidebarItem
             label="Wellip"
-            icon={<Entypo name="heart" size={18} color="#9ca3af" />}
-            right={<Text className="text-green-400 text-[10px]">New</Text>}
+            icon={<Ionicons name="heart" size={18} color="#6B7280" />}
+            badge="New"
             onPress={() => {
               const id = openWellip();
               closeSidebar();
@@ -136,7 +131,7 @@ export function ChatSidebar({
 
           <SidebarItem
             label="Platform"
-            icon={<Entypo name="grid" size={18} color="#9ca3af" />}
+            icon={<Ionicons name="grid" size={18} color="#6B7280" />}
             onPress={() => {
               const id = openPlatform();
               closeSidebar();
@@ -145,20 +140,20 @@ export function ChatSidebar({
           />
         </View>
 
-        {/* CHAT LIST */}
-        <View className="mt-6 flex-1">
-          <Text className="text-gray-400 text-xs mb-2 px-4">
+        {/* Chat List */}
+        <View className="flex-1 border-t border-[#1E2530]">
+          <Text className="text-[#6B7280] text-xs uppercase tracking-wider px-5 py-3">
             Your Chats
           </Text>
 
-          <ScrollView className="px-2">
-            {sortedChats.map(chat => {
+          <ScrollView className="px-3" showsVerticalScrollIndicator={false}>
+            {sortedChats.map((chat) => {
               const isActive = chat.id === activeChatId;
 
               return (
                 <Pressable
                   key={chat.id}
-                  ref={ref => {
+                  ref={(ref) => {
                     if (ref) chatRefs.current[chat.id] = ref;
                   }}
                   onPress={() => {
@@ -180,8 +175,8 @@ export function ChatSidebar({
                       }
                     );
                   }}
-                  className={`px-3 py-3 rounded-xl mb-1 ${
-                    isActive ? "bg-[#1b1f2e]" : ""
+                  className={`px-4 py-3 rounded-xl mb-1 ${
+                    isActive ? "bg-[#12171F]" : ""
                   }`}
                 >
                   {isRenaming && selectedChat?.id === chat.id ? (
@@ -191,25 +186,21 @@ export function ChatSidebar({
                       onChangeText={setRenameValue}
                       onSubmitEditing={closeAll}
                       onBlur={closeAll}
-                      className="text-white bg-[#121520] px-2 py-1 rounded"
+                      className="text-white bg-[#0A0E14] px-3 py-2 rounded-lg border border-[#1E2530]"
                     />
                   ) : (
                     <View className="flex-row items-center justify-between">
                       <Text
                         numberOfLines={1}
-                        className={
-                          isActive ? "text-white" : "text-gray-300"
-                        }
+                        className={`flex-1 ${
+                          isActive ? "text-white" : "text-[#9CA3AF]"
+                        }`}
                       >
                         {chat.title}
                       </Text>
 
                       {chat.pinned && (
-                        <Entypo
-                          name="pin"
-                          size={14}
-                          color="#9ca3af"
-                        />
+                        <Ionicons name="pin" size={14} color="#6B7280" />
                       )}
                     </View>
                   )}
@@ -219,8 +210,8 @@ export function ChatSidebar({
           </ScrollView>
         </View>
 
-        {/* FOOTER */}
-        <View className="px-4 py-4 border-t border-white/10">
+        {/* Footer */}
+        <View className="px-5 py-5 border-t border-[#1E2530]">
           <Pressable
             onPress={() => {
               closeSidebar();
@@ -228,34 +219,19 @@ export function ChatSidebar({
             }}
             className="flex-row items-center gap-3"
           >
-            {avatarUrl ? (
-              <Image
-                source={{ uri: avatarUrl }}
-                className="w-10 h-10 rounded-full"
-              />
-            ) : (
-              <View className="w-10 h-10 rounded-full bg-[#1b1f2e] items-center justify-center">
-                <FontAwesome5
-                  name="user"
-                  size={16}
-                  color="white"
-                />
-              </View>
-            )}
-
-            <View>
-              <Text className="text-white">{displayName}</Text>
-              {isPro && (
-                <Text className="text-green-400 text-xs">
-                  Pro
-                </Text>
-              )}
+            <View className="w-10 h-10 rounded-full bg-[#12171F] border border-[#4ACB8A] items-center justify-center">
+              <Text className="text-[#4ACB8A] font-bold">{avatarLetter}</Text>
             </View>
+            <View className="flex-1">
+              <Text className="text-white font-medium">{displayName}</Text>
+              <Text className="text-[#6B7280] text-xs">Free plan</Text>
+            </View>
+            <Ionicons name="settings-outline" size={20} color="#6B7280" />
           </Pressable>
         </View>
       </Animated.View>
 
-      {/* GLOBAL OUTSIDE TAP */}
+      {/* Outside tap */}
       {(menuVisible || isRenaming) && (
         <Pressable
           style={{ position: "absolute", inset: 0, zIndex: 25 }}
@@ -263,20 +239,20 @@ export function ChatSidebar({
         />
       )}
 
-      {/* CONTEXT MENU */}
+      {/* Context Menu */}
       {menuVisible && selectedChat && (
         <View
           style={{
             position: "absolute",
             top: menuPos.y + 4,
-            left: 40,
+            left: 50,
             width: 180,
             zIndex: 30,
           }}
-          className="bg-[#121520] rounded-lg border border-white/10 p-1"
+          className="bg-[#12171F] rounded-xl border border-[#1E2530] p-2"
         >
           <MenuItem
-            icon="edit"
+            icon="create-outline"
             label="Rename"
             onPress={() => {
               setRenameValue(selectedChat.title);
@@ -284,27 +260,24 @@ export function ChatSidebar({
               setMenuVisible(false);
             }}
           />
-
           <MenuItem
-            icon="pin"
+            icon="pin-outline"
             label={selectedChat.pinned ? "Unpin" : "Pin"}
             onPress={() => {
               togglePinChat(selectedChat.id);
               setMenuVisible(false);
             }}
           />
-
           <MenuItem
-            icon="archive"
+            icon="archive-outline"
             label="Archive"
             onPress={() => {
               archiveChat(selectedChat.id);
               setMenuVisible(false);
             }}
           />
-
           <MenuItem
-            icon="trash"
+            icon="trash-outline"
             label="Delete"
             danger
             onPress={() => {
@@ -318,40 +291,50 @@ export function ChatSidebar({
   );
 }
 
-// REUSABLE COMPONENTS
-
+// Sidebar Item Component
 function SidebarItem({
   label,
   onPress,
   icon,
-  right,
+  badge,
+  highlight,
 }: {
   label: string;
   onPress?: () => void;
   icon?: React.ReactNode;
-  right?: React.ReactNode;
+  badge?: string;
+  highlight?: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center justify-between px-2 py-3 rounded-xl"
+      className={`flex-row items-center justify-between px-4 py-3 rounded-xl ${
+        highlight ? "bg-[#4ACB8A]/10 border border-[#4ACB8A]/20" : ""
+      }`}
     >
       <View className="flex-row items-center gap-3">
         {icon}
-        <Text className="text-white">{label}</Text>
+        <Text className={highlight ? "text-[#4ACB8A] font-medium" : "text-[#E5E7EB]"}>
+          {label}
+        </Text>
       </View>
-      {right}
+      {badge && (
+        <View className="bg-[#4ACB8A] px-2 py-0.5 rounded-full">
+          <Text className="text-[#0A0E14] text-[10px] font-semibold">{badge}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
+// Menu Item Component
 function MenuItem({
   icon,
   label,
   onPress,
   danger,
 }: {
-  icon: keyof typeof Entypo.glyphMap;
+  icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   danger?: boolean;
@@ -359,16 +342,14 @@ function MenuItem({
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-3 px-3 py-2 rounded-md"
+      className="flex-row items-center gap-3 px-3 py-3 rounded-lg"
     >
-      <Entypo
+      <Ionicons
         name={icon}
-        size={16}
-        color={danger ? "#ef4444" : "#e5e7eb"}
+        size={18}
+        color={danger ? "#EF4444" : "#E5E7EB"}
       />
-      <Text className={danger ? "text-red-500" : "text-white"}>
-        {label}
-      </Text>
+      <Text className={danger ? "text-[#EF4444]" : "text-white"}>{label}</Text>
     </Pressable>
   );
 }

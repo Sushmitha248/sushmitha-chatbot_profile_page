@@ -11,6 +11,7 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  StatusBar,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -23,58 +24,46 @@ import { useChat } from "@/context/chat/ChatContext";
 import { ChatSidebar } from "@/components/sidebar/ChatSidebar";
 
 const { width } = Dimensions.get("window");
-const SIDEBAR_WIDTH = width * 0.75;
+const SIDEBAR_WIDTH = width * 0.78;
 const CONTENT_SHIFT = SIDEBAR_WIDTH * 0.25;
 
 export default function ChatScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
 
-  // CONTEXT
-  const {
-    messages,
-    activeChatId,
-    setActiveChat,
-    sendMessage,
-  } = useChat();
+  // Context
+  const { messages, activeChatId, setActiveChat, sendMessage } = useChat();
 
-  // LOCAL STATE
+  // Local state
   const [message, setMessage] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // KEYBOARD
+  // Keyboard
   const keyboardHeight = useKeyboard();
-  const inputTranslateY = useRef(new Animated.Value(-8)).current;
+  const inputTranslateY = useRef(new Animated.Value(0)).current;
 
-  // CENTER EMPTY STATE
-  const centerTranslateY = useRef(new Animated.Value(0)).current;
+  // Center empty state
   const centerOpacity = useRef(new Animated.Value(1)).current;
 
-  // SIDEBAR ANIMS
+  // Sidebar anims
   const sidebarX = useRef(new Animated.Value(-SIDEBAR_WIDTH)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
   const contentX = useRef(new Animated.Value(0)).current;
 
-  // DATA
+  // Data
   const currentMessages = messages[activeChatId ?? ""] || [];
+  const shouldShowCenter = currentMessages.length === 0;
 
-  // FIXED CONDITION
-  const shouldShowCenter =
-    currentMessages.length === 0 && message.trim().length === 0;
-
-  // SYNC ROUTE
+  // Sync route
   useEffect(() => {
     if (chatId) {
       setActiveChat(chatId);
-
-      // RESET CENTER STATE ON NEW CHAT
       centerOpacity.setValue(1);
-      centerTranslateY.setValue(0);
       setMessage("");
     }
   }, [chatId]);
 
-  // KEYBOARD ANIMATION
+  // Keyboard animation
   useEffect(() => {
     Animated.timing(inputTranslateY, {
       toValue: -keyboardHeight,
@@ -84,25 +73,25 @@ export default function ChatScreen() {
     }).start();
   }, [keyboardHeight]);
 
-  // SIDEBAR CONTROLS
+  // Sidebar controls
   const openSidebar = () => {
     setSidebarOpen(true);
     Animated.parallel([
       Animated.timing(sidebarX, {
         toValue: 0,
-        duration: 260,
+        duration: 280,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(contentX, {
         toValue: CONTENT_SHIFT,
-        duration: 260,
+        duration: 280,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(overlayOpacity, {
-        toValue: 0.5,
-        duration: 260,
+        toValue: 0.6,
+        duration: 280,
         useNativeDriver: true,
       }),
     ]).start();
@@ -112,13 +101,13 @@ export default function ChatScreen() {
     Animated.parallel([
       Animated.timing(sidebarX, {
         toValue: -SIDEBAR_WIDTH,
-        duration: 220,
+        duration: 240,
         easing: Easing.in(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(contentX, {
         toValue: 0,
-        duration: 220,
+        duration: 240,
         easing: Easing.in(Easing.cubic),
         useNativeDriver: true,
       }),
@@ -131,111 +120,99 @@ export default function ChatScreen() {
   };
 
   return (
-    <View className="flex-1 bg-[#121520]">
-      {/* SIDEBAR */}
+    <View className="flex-1 bg-[#0A0E14]">
+      <StatusBar barStyle="light-content" backgroundColor="#0A0E14" />
+
+      {/* Sidebar */}
       <ChatSidebar
         sidebarX={sidebarX}
         width={SIDEBAR_WIDTH}
         closeSidebar={closeSidebar}
       />
 
-      {/* MAIN CONTENT */}
+      {/* Main Content */}
       <Animated.View
         style={{ transform: [{ translateX: contentX }] }}
-        className="flex-1 bg-[#121520] pt-14"
+        className="flex-1"
       >
-        {/* HEADER */}
-        <View className="flex-row justify-between items-center w-full px-5 mb-4">
-          <Pressable onPress={openSidebar}>
-            <MaterialCommunityIcons name="menu" size={26} color="white" />
-          </Pressable>
+        {/* Header */}
+        <View className="pt-14 px-5 pb-4 bg-[#0A0E14] border-b border-[#1E2530]">
+          <View className="flex-row items-center justify-between">
+            <Pressable onPress={openSidebar} className="p-1">
+              <MaterialCommunityIcons name="menu" size={26} color="#fff" />
+            </Pressable>
 
-          <Text className="text-white text-lg font-secondFont ml-6">
-            NirveonX
-          </Text>
-
-          <Pressable className="relative">
-            <View className="flex-row gap-3 items-center bg-primary-title px-1 py-1 rounded-full">
-              <View className="bg-white p-[3px] rounded-full">
-                <Image
-                  source={require("../../assets/images/logo.png")}
-                  className="w-3 h-3"
-                  resizeMode="contain"
-                />
-              </View>
-              <Text className="text-black text-[9px] font-secondFont">
-                45/100
-              </Text>
+            <View className="flex-row items-center gap-2">
+              <Image
+                source={require("../../assets/images/logo.png")}
+                className="w-6 h-6"
+                resizeMode="contain"
+              />
+              <Text className="text-white text-lg font-semibold">NirveonX</Text>
             </View>
 
-            <View className="absolute -right-3 mt-3">
-              <Entypo name="circle-with-plus" size={22} color="white" />
-            </View>
-          </Pressable>
-
-          <View className="absolute top-12 left-0 right-0 h-[0.1px] bg-gray-600" />
+            <Pressable className="p-1">
+              <Entypo name="dots-three-vertical" size={20} color="#6B7280" />
+            </Pressable>
+          </View>
         </View>
 
-        {/* CHAT AREA - Proper keyboard handling */}
-        <KeyboardAvoidingView 
+        {/* Chat Area */}
+        <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           className="flex-1"
           keyboardVerticalOffset={0}
         >
-          {/* CENTER - Empty state */}
+          {/* Empty State */}
           {shouldShowCenter && (
             <Animated.View
-              style={{
-                transform: [{ translateY: centerTranslateY }],
-                opacity: centerOpacity,
-              }}
-              className="flex-1 items-center justify-center gap-2 px-6"
+              style={{ opacity: centerOpacity }}
+              className="flex-1 items-center justify-center gap-4 px-8"
             >
-              <View className="flex-row items-center bg-secondary px-4 py-2 rounded-2xl">
-                <Text className="bg-title text-white text-[10px] font-secondFont">
-                  Pro plan
-                </Text>
-                <Entypo name="dot-single" size={24} color="#525252" />
-                <Text className="text-primary-title text-[10px] font-secondFont">
-                  Upgrade
-                </Text>
-              </View>
-
-              <Text className="text-3xl text-white text-center font-titleFont">
-                One AI,{" "}
-                <Text className="text-primary-title font-titleFont">
-                  Infinite care
-                </Text>
+              <Image
+                source={require("../../assets/images/logo.png")}
+                className="w-16 h-16 mb-2"
+                resizeMode="contain"
+              />
+              <Text className="text-3xl text-white text-center font-bold">
+                One AI, <Text className="text-[#4ACB8A]">Infinite care</Text>
+              </Text>
+              <Text className="text-[#6B7280] text-center text-sm">
+                Ask me anything about healthcare
               </Text>
             </Animated.View>
           )}
 
-          {/* CHAT MESSAGES */}
+          {/* Messages */}
           {!shouldShowCenter && (
-            <ScrollView 
+            <ScrollView
               ref={scrollViewRef}
-              className="flex-1 px-4"
-              contentContainerStyle={{ paddingBottom: 16, paddingTop: 8 }}
-              onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+              className="flex-1 px-5"
+              contentContainerStyle={{ paddingVertical: 20 }}
+              onContentSizeChange={() =>
+                scrollViewRef.current?.scrollToEnd({ animated: true })
+              }
               showsVerticalScrollIndicator={false}
             >
               {currentMessages.map((msg) => (
                 <View
                   key={msg.id}
-                  className={`mb-3 ${
+                  className={`mb-4 ${
                     msg.role === "user" ? "items-end" : "items-start"
                   }`}
                 >
                   <View
                     className={`rounded-2xl px-4 py-3 max-w-[85%] ${
                       msg.role === "user"
-                        ? "bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-[#3B82F6] rounded-br-sm"
-                        : "bg-[#1E2235] rounded-bl-sm border border-[#2A2F45]"
+                        ? "bg-[#4ACB8A] rounded-br-md"
+                        : "bg-[#12171F] border border-[#1E2530] rounded-bl-md"
                     }`}
                   >
-                    <Text className={`text-sm font-secondFont leading-5 ${
-                      msg.role === "user" ? "text-white" : "text-gray-200"
-                    }`}>
+                    <Text
+                      className={`text-sm leading-6 ${
+                        msg.role === "user" ? "text-[#0A0E14]" : "text-[#E5E7EB]"
+                      }`}
+                    >
                       {msg.content}
                     </Text>
                   </View>
@@ -244,46 +221,35 @@ export default function ChatScreen() {
             </ScrollView>
           )}
 
-          {/* INPUT - Fixed at bottom */}
-          <View className="px-4 pb-6 pt-2 bg-[#121520] border-t border-[#1E2235]">
-            <View className="relative bg-[#1B1E2C] rounded-2xl border border-[#2A2F45]">
+          {/* Input */}
+          <View className="px-5 pb-8 pt-3 bg-[#0A0E14] border-t border-[#1E2530]">
+            <View className="relative bg-[#12171F] rounded-2xl border border-[#1E2530]">
               <TextInput
                 value={message}
                 onChangeText={setMessage}
-                placeholder="Ask anything about healthcare !"
-                placeholderTextColor="#6B7280"
+                placeholder="Ask anything about healthcare..."
+                placeholderTextColor="#4B5563"
                 multiline
                 editable={!sidebarOpen}
-                onFocus={() => {
-                  Animated.timing(centerTranslateY, {
-                    toValue: -30,
-                    duration: 200,
-                    easing: Easing.out(Easing.cubic),
-                    useNativeDriver: true,
-                  }).start();
-                  setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
-                }}
-                onBlur={() => {
-                  Animated.timing(centerTranslateY, {
-                    toValue: 0,
-                    duration: 200,
-                    easing: Easing.out(Easing.cubic),
-                    useNativeDriver: true,
-                  }).start();
-                }}
-                className="text-white text-base px-5 pt-4 pb-14 font-secondFont min-h-[60px] max-h-[120px]"
+                onFocus={() =>
+                  setTimeout(
+                    () => scrollViewRef.current?.scrollToEnd({ animated: true }),
+                    100
+                  )
+                }
+                className="text-white text-base px-5 pt-4 pb-14 min-h-[56px] max-h-[120px]"
               />
 
-              <View className="absolute bottom-3 left-5 right-4 flex-row justify-between items-center">
-                <View className="flex-row items-center">
-                  <Pressable className="p-2">
-                    <FontAwesome5 name="plus-square" size={20} color="#6B7280" />
+              <View className="absolute bottom-3 left-4 right-4 flex-row justify-between items-center">
+                <View className="flex-row items-center gap-4">
+                  <Pressable>
+                    <FontAwesome5 name="plus" size={18} color="#4B5563" />
                   </Pressable>
-                  <Pressable className="p-2 ml-1">
+                  <Pressable>
                     <MaterialCommunityIcons
-                      name="shape-square-plus"
-                      size={24}
-                      color="#6B7280"
+                      name="attachment"
+                      size={22}
+                      color="#4B5563"
                     />
                   </Pressable>
                 </View>
@@ -302,9 +268,15 @@ export default function ChatScreen() {
                     setMessage("");
                     Keyboard.dismiss();
                   }}
-                  className={`p-3 rounded-full ${message.trim() ? 'bg-[#3B82F6]' : 'bg-[#2A2F45]'}`}
+                  className={`p-3 rounded-full ${
+                    message.trim() ? "bg-[#4ACB8A]" : "bg-[#1E2530]"
+                  }`}
                 >
-                  <FontAwesome name="send" size={18} color={message.trim() ? "white" : "#6B7280"} />
+                  <FontAwesome
+                    name="send"
+                    size={16}
+                    color={message.trim() ? "#0A0E14" : "#4B5563"}
+                  />
                 </Pressable>
               </View>
             </View>
@@ -312,7 +284,7 @@ export default function ChatScreen() {
         </KeyboardAvoidingView>
       </Animated.View>
 
-      {/* OVERLAY */}
+      {/* Overlay */}
       {sidebarOpen && (
         <Pressable className="absolute inset-0 z-10" onPress={closeSidebar}>
           <Animated.View
