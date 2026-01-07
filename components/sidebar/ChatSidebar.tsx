@@ -100,7 +100,7 @@ export function ChatSidebar({
         {/* TOP SECTION */}
         <View className="pt-14 px-4">
           <Text className="text-white text-xl font-titleFont mb-6">
-            NirvoenX
+            NirveonX
           </Text>
 
           <SidebarItem

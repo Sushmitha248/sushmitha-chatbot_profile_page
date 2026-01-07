@@ -151,7 +151,7 @@ export default function ChatScreen() {
           </Pressable>
 
           <Text className="text-white text-lg font-secondFont ml-6">
-            NirvoenX
+            NirveonX
           </Text>
 
           <Pressable className="relative">
