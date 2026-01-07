@@ -8,7 +8,7 @@ export default function Index() {
   if (loading) return <Splash />;
 
   if (!isAuthenticated) {
-    return <Redirect href="/(auth)/login" />;
+    return <Redirect href="/(auth)/welcome" />;
   }
 
   return <Redirect href="/home" />;
