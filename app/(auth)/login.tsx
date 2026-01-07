@@ -158,6 +158,28 @@ export default function Login() {
               </Text>
             </Pressable>
 
+            {/* Google OAuth */}
+            <Pressable
+              onPress={async () => {
+                 // For now, just open the web auth. 
+                 // Ideally, this should be a deep link flow.
+                 const backendUrl = "https://api.nirveonx.com"; // Hardcoded for safety or use API constant
+                 import("expo-web-browser").then((Browser) => {
+                    Browser.openBrowserAsync(`${backendUrl}/auth/google`);
+                 });
+              }}
+              className="mb-4 flex-row items-center justify-center space-x-3 bg-white py-4 rounded-xl border border-gray-200"
+            >
+              <Image
+                source={require("../../assets/images/google.png")}
+                className="w-5 h-5"
+                resizeMode="contain"
+              />
+              <Text className="text-black font-semibold text-base">
+                Continue with Google
+              </Text>
+            </Pressable>
+
             {/* Sign In Button */}
             <Pressable
               disabled={disabled}
