@@ -7,59 +7,96 @@ export type { Chat, Message };
 export const chatApi = {
   async getChats(): Promise<Chat[]> {
     try {
-      const response = await mvpBackendClient.get<any>('/chats', { includeAuth: false });
+      const response = await mvpBackendClient.get<any>("/chats", {
+        includeAuth: false,
+      });
       return response.data || [];
     } catch (error) {
-      console.error('Error fetching chats:', error);
+      console.error("Error fetching chats:", error);
       return [];
     }
   },
 
-  async createChat(title: string, type: 'general' | 'health' | 'emergency'): Promise<Chat> {
+  async createChat(
+    title: string,
+    type: "general" | "health" | "emergency"
+  ): Promise<Chat> {
     try {
       const response = await mvpBackendClient.post<any>(
-        '/chats',
+        "/chats",
         { title, type },
         { includeAuth: false }
       );
-      return response.data || {
-        id: Date.now().toString(),
-        title,
-        type,
-        messages: [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      return (
+        response.data || {
+          id: Date.now().toString(),
+          title,
+          type,
+          messages: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        }
+      );
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Failed to create chat');
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to create chat"
+      );
     }
   },
 
   async getMessages(chatId: string): Promise<Message[]> {
     try {
-      const response = await mvpBackendClient.get<any>(`/chats/${chatId}`, { includeAuth: false });
+      const response = await mvpBackendClient.get<any>(`/chats/${chatId}`, {
+        includeAuth: false,
+      });
       return response.data || [];
     } catch (error) {
-      console.error('Error fetching messages:', error);
+      console.error("Error fetching messages:", error);
       return [];
     }
   },
 
-  async sendMessage(chatId: string, content: string): Promise<Message> {
+  async sendMessage(
+    chatId: string,
+    content: string
+  ): Promise<{ userMessage: Message; aiMessage: Message }> {
     try {
       const response = await mvpBackendClient.post<any>(
-        '/messages',
+        "/messages",
         { chatId, content },
         { includeAuth: false }
       );
-      return response.data || {
+
+      // API should return both messages
+      if (response.data?.userMessage && response.data?.aiMessage) {
+        return {
+          userMessage: response.data.userMessage,
+          aiMessage: response.data.aiMessage,
+        };
+      }
+
+      // Fallback for old API format
+      const userMessage: Message = {
         id: Date.now().toString(),
+        chatId,
+        role: "user",
         content,
-        timestamp: new Date().toISOString(),
-        sender: 'user',
+        createdAt: Date.now(),
       };
+
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        chatId,
+        role: "assistant",
+        content: response.data?.content || "Response received",
+        createdAt: Date.now() + 1,
+      };
+
+      return { userMessage, aiMessage };
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Failed to send message');
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to send message"
+      );
     }
   },
 
@@ -67,7 +104,9 @@ export const chatApi = {
     try {
       await mvpBackendClient.delete(`/chats/${chatId}`, { includeAuth: false });
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Failed to delete chat');
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to delete chat"
+      );
     }
   },
 
@@ -80,7 +119,9 @@ export const chatApi = {
       );
       return response.data || response;
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Failed to update chat');
+      throw new Error(
+        error instanceof Error ? error.message : "Failed to update chat"
+      );
     }
   },
 };

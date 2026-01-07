@@ -1,11 +1,9 @@
 import { Chat, Message } from "@/context/chat/chat.types";
-import { mcpClient } from "../mcpClient";
-
-export type { Chat, Message };
+import { mcpClient } from "@/services/mcpClient";
 
 export const chatMCPService = {
   async getChats(): Promise<Chat[]> {
-    // Local chats stored in memory/localStorage
+    // Return empty for now - chats are managed in context
     return [];
   },
 
@@ -13,7 +11,7 @@ export const chatMCPService = {
     title: string,
     type: "general" | "health" | "emergency"
   ): Promise<Chat> {
-    // Create chat locally - no backend needed
+    // Create chat locally - no backend needed in MCP mode
     return {
       id: Date.now().toString(),
       title,
@@ -24,7 +22,7 @@ export const chatMCPService = {
   },
 
   async getMessages(chatId: string): Promise<Message[]> {
-    // Messages are stored in ChatContext
+    // Return empty for now - messages are managed in context
     return [];
   },
 
@@ -32,7 +30,6 @@ export const chatMCPService = {
     chatId: string,
     content: string
   ): Promise<{ userMessage: Message; aiMessage: Message }> {
-    // Create user message
     const userMessage: Message = {
       id: Date.now().toString(),
       chatId,
@@ -42,22 +39,23 @@ export const chatMCPService = {
     };
 
     try {
-      // Send to MCP server - use sendMessage for chat-based AI
-      const response = await mcpClient.sendMessage(content, chatId);
+      // Send message to MCP server and get AI response
+      const aiResponse = await mcpClient.sendMessage(content, chatId);
 
-      // Return both user and AI messages
       return {
         userMessage,
         aiMessage: {
           id: (Date.now() + 1).toString(),
           chatId,
           role: "assistant",
-          content: response,
+          content: aiResponse,
           createdAt: Date.now() + 1,
         },
       };
     } catch (error) {
-      console.error("MCP Error:", error);
+      console.error("Error sending message to MCP:", error);
+
+      // Return error message
       return {
         userMessage,
         aiMessage: {
@@ -65,7 +63,7 @@ export const chatMCPService = {
           chatId,
           role: "assistant",
           content:
-            "I apologize, but I'm having trouble connecting to the AI service. Please try again.",
+            "Sorry, I'm having trouble connecting to the healthcare services. Please try again.",
           createdAt: Date.now() + 1,
         },
       };
@@ -73,11 +71,11 @@ export const chatMCPService = {
   },
 
   async deleteChat(chatId: string): Promise<void> {
-    // Delete from local storage
+    // No-op for MCP mode
   },
 
   async updateChat(chatId: string, updates: Partial<Chat>): Promise<Chat> {
-    // Update in local storage
+    // Return updated chat
     return {
       id: chatId,
       title: updates.title || "",

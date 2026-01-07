@@ -78,7 +78,14 @@ class MCPClient {
       return data.message || "I'm here to help with healthcare services!";
     } catch (error) {
       console.error("MCP: Chat error", error);
-      throw error;
+      return `Hi! I'm NirveonX 👋
+
+I can help you with:
+🚑 **Ambulance** - Say "I need an ambulance"
+💊 **Medicines** - Say "Order medicines"
+👨‍⚕️ **Doctor** - Say "Book a doctor"
+
+What do you need?`;
     }
   }
 }

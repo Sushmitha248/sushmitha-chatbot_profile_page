@@ -121,7 +121,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return localId;
     }
     
-    setChats(prev => [newChat, ...prev]);
+    setChats(prev => [{
+      ...newChat,
+      pinned: newChat.pinned || false,
+      archived: newChat.archived || false,
+    }, ...prev]);
     setMessages(prev => ({ ...prev, [newChat.id]: [] }));
     setActiveChatId(newChat.id);
     
@@ -141,9 +145,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return existing.id;
     }
     
-    const newChat = await chatService.createChat(title, type);
+    const newChat = await chatService.createChat(title, type as 'general' | 'health' | 'emergency');
     if (newChat) {
-      setChats(prev => [newChat, ...prev]);
+      setChats(prev => [{
+        ...newChat,
+        pinned: newChat.pinned || false,
+        archived: newChat.archived || false,
+      }, ...prev]);
       setMessages(prev => ({ ...prev, [newChat.id]: [] }));
       setActiveChatId(newChat.id);
       return newChat.id;
