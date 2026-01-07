@@ -13,9 +13,7 @@ const API_ENDPOINTS = {
   },
   production: {
     // Uses existing N-Backend
-    backend:
-      process.env.EXPO_PUBLIC_BACKEND_URL ||
-      "https://n-backend-0gv7.onrender.com",
+    backend: process.env.EXPO_PUBLIC_BACKEND_URL || "https://api.nirveonx.com",
     mvpBackend: "https://nirveonx-mvp-backend.onrender.com",
     mvpServer: "https://nirveonx-mvp.onrender.com",
   },
