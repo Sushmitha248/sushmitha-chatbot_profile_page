@@ -4,240 +4,285 @@ import {
   useState,
   useEffect,
   ReactNode,
+  useCallback,
 } from "react";
-import { Chat, Message, ChatContextType } from "./chat.types";
-import { chatService } from "@/services/chat/chat.service";
+import { chatApi, Chat, Message } from "@/services/chat/chat.api";
+import { useAuth } from "@/context/auth/AuthContext";
 
-// TYPES
-type ChatType =
-  | "default"
-  | "curaforge"
-  | "wellip"
-  | "platform";
-
+// Extended types
 type ExtendedChat = Chat & {
-  type?: ChatType;
-  pinned?: boolean;
-  archived?: boolean;
+  pinned: boolean;
+  archived: boolean;
 };
 
-// CONTEXT
-const ChatContext = createContext<
-  (ChatContextType & {
-    openCuraForgeX: () => string;
-    openWellip: () => string;
-    openPlatform: () => string;
-    renameChat: (chatId: string, title: string) => void;
-    pinChat: (chatId: string) => void;
-    archiveChat: (chatId: string) => void;
-  }) | undefined
->(undefined);
+type ChatContextType = {
+  chats: ExtendedChat[];
+  messages: Record<string, Message[]>;
+  activeChatId: string | null;
+  loading: boolean;
+  
+  // Actions
+  createChat: (firstMessage?: string) => Promise<string>;
+  setActiveChat: (chatId: string | null) => void;
+  sendMessage: (chatId: string, content: string) => Promise<void>;
+  deleteChat: (chatId: string) => Promise<void>;
+  renameChat: (chatId: string, title: string) => Promise<void>;
+  togglePinChat: (chatId: string) => Promise<void>;
+  archiveChat: (chatId: string) => Promise<void>;
+  resetChatState: () => void;
+  refreshChats: () => Promise<void>;
+  
+  // Preset chats
+  openCuraForgeX: () => Promise<string>;
+  openWellip: () => Promise<string>;
+  openPlatform: () => Promise<string>;
+};
 
-// PROVIDER
+const ChatContext = createContext<ChatContextType | undefined>(undefined);
+
 export function ChatProvider({ children }: { children: ReactNode }) {
+  const { isAuthenticated, token } = useAuth();
+  
   const [chats, setChats] = useState<ExtendedChat[]>([]);
-  const [messages, setMessages] = useState<
-    Record<string, Message[]>
-  >({});
-  const [activeChatId, setActiveChatId] = useState<string | null>(
-    null
-  );
+  const [messages, setMessages] = useState<Record<string, Message[]>>({});
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  // LOAD INITIAL DATA
+  // Load chats when authenticated
   useEffect(() => {
-    chatService.getChats().then(data => {
-      setChats(data as ExtendedChat[]);
-    });
-  }, []);
+    if (isAuthenticated && token) {
+      refreshChats();
+    } else {
+      // Clear state when logged out
+      setChats([]);
+      setMessages({});
+      setActiveChatId(null);
+    }
+  }, [isAuthenticated, token]);
 
+  // Refresh chats from API
+  const refreshChats = useCallback(async () => {
+    if (!isAuthenticated) return;
+    
+    setLoading(true);
+    try {
+      const apiChats = await chatApi.getChats();
+      setChats(apiChats.map(chat => ({
+        ...chat,
+        pinned: chat.pinned || false,
+        archived: chat.archived || false,
+      })));
+    } catch (error) {
+      console.error("Failed to load chats:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  // Load messages for active chat
   useEffect(() => {
-    if (!activeChatId) return;
-
-    if (messages[activeChatId]?.length > 0) return;
-
-    chatService.getMessages(activeChatId).then(msgs => {
-      setMessages(prev => ({
-        ...prev,
-        [activeChatId]: msgs,
-      }));
-    });
+    if (activeChatId && !messages[activeChatId]) {
+      loadMessages(activeChatId);
+    }
   }, [activeChatId]);
 
-  // CREATE CHAT
-  const createChat = (firstMessage?: string) => {
-    const chatId = Date.now().toString();
-
-    const newChat: ExtendedChat = {
-      id: chatId,
-      title: firstMessage
-        ? firstMessage.slice(0, 40)
-        : "New chat",
-      type: "default",
-      createdAt: Date.now(),
-    };
-
-    setChats(prev => [newChat, ...prev]);
-    setMessages(prev => ({ ...prev, [chatId]: [] }));
-    setActiveChatId(chatId);
-
-    if (firstMessage) {
-      sendMessage(chatId, firstMessage);
+  const loadMessages = async (chatId: string) => {
+    try {
+      const apiMessages = await chatApi.getMessages(chatId);
+      setMessages(prev => ({
+        ...prev,
+        [chatId]: apiMessages,
+      }));
+    } catch (error) {
+      console.error("Failed to load messages:", error);
     }
-
-    return chatId;
   };
 
-  // PRESET CHAT HELPERS
-  const createPresetChat = (
-    type: ChatType,
-    title: string
-  ) => {
-    const existing = chats.find(c => c.type === type);
+  // Create new chat
+  const createChat = async (firstMessage?: string): Promise<string> => {
+    const newChat = await chatApi.createChat(
+      firstMessage?.slice(0, 50) || "New chat"
+    );
+    
+    if (!newChat) {
+      // Fallback to local chat if API fails
+      const localId = Date.now().toString();
+      setChats(prev => [{
+        id: localId,
+        title: firstMessage?.slice(0, 50) || "New chat",
+        type: "default",
+        pinned: false,
+        archived: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }, ...prev]);
+      setMessages(prev => ({ ...prev, [localId]: [] }));
+      setActiveChatId(localId);
+      return localId;
+    }
+    
+    setChats(prev => [newChat, ...prev]);
+    setMessages(prev => ({ ...prev, [newChat.id]: [] }));
+    setActiveChatId(newChat.id);
+    
+    // Send first message if provided
+    if (firstMessage && newChat.id) {
+      await sendMessage(newChat.id, firstMessage);
+    }
+    
+    return newChat.id;
+  };
+
+  // Preset chat helpers
+  const createPresetChat = async (type: string, title: string): Promise<string> => {
+    const existing = chats.find(c => c.type === type && !c.archived);
     if (existing) {
       setActiveChatId(existing.id);
       return existing.id;
     }
+    
+    const newChat = await chatApi.createChat(title, type);
+    if (newChat) {
+      setChats(prev => [newChat, ...prev]);
+      setMessages(prev => ({ ...prev, [newChat.id]: [] }));
+      setActiveChatId(newChat.id);
+      return newChat.id;
+    }
+    
+    return createChat(title);
+  };
 
-    const chatId = Date.now().toString();
+  const openCuraForgeX = () => createPresetChat("curaforge", "CuraForgeX");
+  const openWellip = () => createPresetChat("wellip", "Wellip");
+  const openPlatform = () => createPresetChat("platform", "Platform");
 
-    const newChat: ExtendedChat = {
-      id: chatId,
-      title,
-      type,
-      createdAt: Date.now(),
+  // Send message
+  const sendMessage = async (chatId: string, content: string) => {
+    // Optimistically add user message
+    const tempUserMsg: Message = {
+      id: `temp-${Date.now()}`,
+      chatId,
+      role: "user",
+      content,
+      createdAt: new Date().toISOString(),
     };
-
-    setChats(prev => [newChat, ...prev]);
-    setMessages(prev => ({ ...prev, [chatId]: [] }));
-    setActiveChatId(chatId);
-
-    return chatId;
+    
+    setMessages(prev => ({
+      ...prev,
+      [chatId]: [...(prev[chatId] || []), tempUserMsg],
+    }));
+    
+    // Update chat title if "New chat"
+    const chat = chats.find(c => c.id === chatId);
+    if (chat && chat.title === "New chat") {
+      setChats(prev => prev.map(c =>
+        c.id === chatId ? { ...c, title: content.slice(0, 50) } : c
+      ));
+    }
+    
+    // Send to API
+    const result = await chatApi.sendMessage(chatId, content);
+    
+    if (result) {
+      // Replace temp message with real ones
+      setMessages(prev => ({
+        ...prev,
+        [chatId]: [
+          ...(prev[chatId] || []).filter(m => m.id !== tempUserMsg.id),
+          result.userMessage,
+          result.aiMessage,
+        ],
+      }));
+    } else {
+      // Add fallback AI message on error
+      const fallbackAiMsg: Message = {
+        id: `temp-ai-${Date.now()}`,
+        chatId,
+        role: "assistant",
+        content: "I'm having trouble connecting. Please try again.",
+        createdAt: new Date().toISOString(),
+      };
+      setMessages(prev => ({
+        ...prev,
+        [chatId]: [...(prev[chatId] || []), fallbackAiMsg],
+      }));
+    }
   };
 
-  const openCuraForgeX = () =>
-    createPresetChat("curaforge", "CuraForgeX");
-
-  const openWellip = () =>
-    createPresetChat("wellip", "Wellip");
-
-  const openPlatform = () =>
-    createPresetChat("platform", "Platform");
-
-  
-  // CHAT ACTIONS
-  const renameChat = (chatId: string, title: string) => {
-    setChats(prev =>
-      prev.map(c =>
-        c.id === chatId ? { ...c, title } : c
-      )
-    );
-  };
-
-  const deleteChat = (chatId: string) => {
+  // Delete chat
+  const deleteChat = async (chatId: string) => {
+    await chatApi.deleteChat(chatId);
     setChats(prev => prev.filter(c => c.id !== chatId));
-
     setMessages(prev => {
       const copy = { ...prev };
       delete copy[chatId];
       return copy;
     });
-
     if (activeChatId === chatId) {
       setActiveChatId(null);
     }
   };
 
-  const pinChat = (chatId: string) => {
-    setChats(prev => {
-      const chat = prev.find(c => c.id === chatId);
-      if (!chat) return prev;
-
-      return [
-        { ...chat, pinned: true },
-        ...prev.filter(c => c.id !== chatId),
-      ];
-    });
+  // Rename chat
+  const renameChat = async (chatId: string, title: string) => {
+    await chatApi.updateChat(chatId, { title });
+    setChats(prev => prev.map(c =>
+      c.id === chatId ? { ...c, title } : c
+    ));
   };
 
-  const togglePinChat = (chatId: string) => {
-    setChats(prev =>
-      prev.map(chat =>
-        chat.id === chatId
-          ? { ...chat, pinned: !chat.pinned }
-          : chat
-      )
-    );
+  // Toggle pin
+  const togglePinChat = async (chatId: string) => {
+    const chat = chats.find(c => c.id === chatId);
+    if (!chat) return;
+    
+    await chatApi.updateChat(chatId, { pinned: !chat.pinned });
+    setChats(prev => prev.map(c =>
+      c.id === chatId ? { ...c, pinned: !c.pinned } : c
+    ));
   };
 
-  const archiveChat = (chatId: string) => {
-    setChats(prev =>
-      prev.map(c =>
-        c.id === chatId ? { ...c, archived: true } : c
-      )
-    );
+  // Archive chat
+  const archiveChat = async (chatId: string) => {
+    await chatApi.updateChat(chatId, { archived: true });
+    setChats(prev => prev.filter(c => c.id !== chatId));
+    if (activeChatId === chatId) {
+      setActiveChatId(null);
+    }
   };
 
-  // SEND MESSAGE
-  const sendMessage = async (
-    chatId: string,
-    content: string
-  ) => {
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      chatId,
-      role: "user",
-      content,
-      createdAt: Date.now(),
-    };
-
-    setMessages(prev => ({
-      ...prev,
-      [chatId]: [...(prev[chatId] || []), userMessage],
-    }));
-
-    setChats(prev =>
-      prev.map(chat =>
-        chat.id === chatId &&
-          (chat.title === "New chat" || chat.title.trim() === "")
-          ? { ...chat, title: content.slice(0, 40) }
-          : chat
-      )
-    );
-
-    const aiMessage = await chatService.sendMessage(
-      chatId,
-      content
-    );
-
-    setMessages(prev => ({
-      ...prev,
-      [chatId]: [...(prev[chatId] || []), aiMessage],
-    }));
-  };
-
-  // RESET
+  // Reset state (on logout)
   const resetChatState = () => {
     setChats([]);
     setMessages({});
     setActiveChatId(null);
   };
 
-  // PROVIDER VALUE
+  // Sort chats (pinned first)
+  const sortedChats = [...chats]
+    .filter(c => !c.archived)
+    .sort((a, b) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+
   return (
     <ChatContext.Provider
       value={{
-        chats: chats.filter(c => !c.archived),
+        chats: sortedChats,
         messages,
         activeChatId,
+        loading,
         createChat,
         setActiveChat: setActiveChatId,
         sendMessage,
         deleteChat,
-        resetChatState,
         renameChat,
-        pinChat,
         togglePinChat,
         archiveChat,
+        resetChatState,
+        refreshChats,
         openCuraForgeX,
         openWellip,
         openPlatform,
@@ -248,13 +293,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// HOOK
 export function useChat() {
   const ctx = useContext(ChatContext);
   if (!ctx) {
-    throw new Error(
-      "useChat must be used inside ChatProvider"
-    );
+    throw new Error("useChat must be used inside ChatProvider");
   }
   return ctx;
 }

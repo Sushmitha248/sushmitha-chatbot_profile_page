@@ -265,13 +265,13 @@ const HomeScreen = () => {
                 </View>
 
                 <Pressable
-                  onPress={() => {
+                  onPress={async () => {
                     const text = message.trim();
                     if (!text) return;
 
-                    const chatId = createChat(text);
                     setMessage("");
                     Keyboard.dismiss();
+                    const chatId = await createChat(text);
                     router.push(`/(chat)/${chatId}`);
                   }}
                   className={`rounded-full p-3 ${

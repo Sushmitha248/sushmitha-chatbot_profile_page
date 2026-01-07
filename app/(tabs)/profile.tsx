@@ -1,17 +1,23 @@
-import { View, Text, Pressable, StatusBar, ScrollView } from "react-native";
+import { View, Text, Pressable, StatusBar, ScrollView, Image } from "react-native";
 import { useRouter } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useAuth } from "@/context/auth/AuthContext";
+import { useChat } from "@/context/chat/ChatContext";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { resetChatState } = useChat();
 
   const handleLogout = async () => {
     try {
+      // Clear chat state first
+      resetChatState();
+      // Then logout
       await logout();
+      
       Toast.show({
         type: "success",
         text1: "Signed out",
@@ -24,6 +30,10 @@ export default function ProfileScreen() {
       });
     }
   };
+
+  // Get display name
+  const displayName = user?.name || user?.firstName || user?.email?.split("@")[0] || "User";
+  const avatarLetter = displayName.charAt(0).toUpperCase();
 
   return (
     <View className="flex-1 bg-[#0A0E14]">
@@ -50,13 +60,20 @@ export default function ProfileScreen() {
       >
         {/* Avatar */}
         <View className="items-center py-8">
-          <View className="w-24 h-24 rounded-full bg-[#12171F] border-2 border-[#4ACB8A] items-center justify-center mb-4">
-            <Text className="text-4xl text-[#4ACB8A] font-bold">
-              {user?.name?.charAt(0).toUpperCase() ?? "U"}
-            </Text>
-          </View>
+          {user?.avatarUrl ? (
+            <Image
+              source={{ uri: user.avatarUrl }}
+              className="w-24 h-24 rounded-full border-2 border-[#4ACB8A] mb-4"
+            />
+          ) : (
+            <View className="w-24 h-24 rounded-full bg-[#12171F] border-2 border-[#4ACB8A] items-center justify-center mb-4">
+              <Text className="text-4xl text-[#4ACB8A] font-bold">
+                {avatarLetter}
+              </Text>
+            </View>
+          )}
           <Text className="text-white text-2xl font-bold mb-1">
-            {user?.name ?? "User"}
+            {displayName}
           </Text>
           <Text className="text-[#6B7280] text-sm">{user?.email}</Text>
         </View>
@@ -87,12 +104,16 @@ export default function ProfileScreen() {
               <Text className="text-[#E5E7EB]">Plan</Text>
             </View>
             <View className="flex-row items-center gap-2">
-              <Text className="text-white font-medium">Free</Text>
-              <Pressable className="px-3 py-1 rounded-full bg-[#4ACB8A]">
-                <Text className="text-[#0A0E14] text-xs font-semibold">
-                  Upgrade
-                </Text>
-              </Pressable>
+              <Text className="text-white font-medium capitalize">
+                {user?.plan || "Free"}
+              </Text>
+              {user?.plan !== "pro" && (
+                <Pressable className="px-3 py-1 rounded-full bg-[#4ACB8A]">
+                  <Text className="text-[#0A0E14] text-xs font-semibold">
+                    Upgrade
+                  </Text>
+                </Pressable>
+              )}
             </View>
           </View>
         </View>

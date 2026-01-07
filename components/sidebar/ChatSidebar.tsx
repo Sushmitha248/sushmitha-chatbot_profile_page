@@ -53,8 +53,11 @@ export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
   const [renameValue, setRenameValue] = useState("");
 
   // User data
-  const displayName = isAuthenticated ? user?.name || "User" : "Guest";
+  const displayName = isAuthenticated 
+    ? (user?.name || user?.firstName || user?.email?.split("@")[0] || "User") 
+    : "Guest";
   const avatarLetter = displayName.charAt(0).toUpperCase();
+  const userPlan = user?.plan || "free";
 
   // Sort (pinned first)
   const sortedChats = [...chats].sort((a, b) => {
@@ -98,9 +101,9 @@ export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
           <SidebarItem
             label="New Chat"
             icon={<Entypo name="plus" size={18} color="#4ACB8A" />}
-            onPress={() => {
-              const id = createChat();
+            onPress={async () => {
               closeSidebar();
+              const id = await createChat();
               router.push(`/(chat)/${id}`);
             }}
             highlight
@@ -111,9 +114,9 @@ export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
           <SidebarItem
             label="CuraForgeX"
             icon={<Ionicons name="leaf" size={18} color="#6B7280" />}
-            onPress={() => {
-              const id = openCuraForgeX();
+            onPress={async () => {
               closeSidebar();
+              const id = await openCuraForgeX();
               router.push(`/(chat)/${id}`);
             }}
           />
@@ -122,9 +125,9 @@ export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
             label="Wellip"
             icon={<Ionicons name="heart" size={18} color="#6B7280" />}
             badge="New"
-            onPress={() => {
-              const id = openWellip();
+            onPress={async () => {
               closeSidebar();
+              const id = await openWellip();
               router.push(`/(chat)/${id}`);
             }}
           />
@@ -132,9 +135,9 @@ export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
           <SidebarItem
             label="Platform"
             icon={<Ionicons name="grid" size={18} color="#6B7280" />}
-            onPress={() => {
-              const id = openPlatform();
+            onPress={async () => {
               closeSidebar();
+              const id = await openPlatform();
               router.push(`/(chat)/${id}`);
             }}
           />
@@ -224,7 +227,7 @@ export function ChatSidebar({ sidebarX, width, closeSidebar }: Props) {
             </View>
             <View className="flex-1">
               <Text className="text-white font-medium">{displayName}</Text>
-              <Text className="text-[#6B7280] text-xs">Free plan</Text>
+              <Text className="text-[#6B7280] text-xs capitalize">{userPlan} plan</Text>
             </View>
             <Ionicons name="settings-outline" size={20} color="#6B7280" />
           </Pressable>

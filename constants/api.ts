@@ -2,7 +2,7 @@ const API_ENV = process.env.EXPO_PUBLIC_API_ENV || "development";
 
 const API_ENDPOINTS = {
   development: {
-    backend: "http://localhost:8080",
+    backend: "http://localhost:3000",
     mvpBackend: "http://localhost:9000",
     mvpServer: "http://localhost:4000",
   },
@@ -12,7 +12,10 @@ const API_ENDPOINTS = {
     mvpServer: "https://mvp-server-staging.nirveonx.com",
   },
   production: {
-    backend: "https://api.nirveonx.com",
+    // N-Backend_App (will be updated after deployment)
+    backend:
+      process.env.EXPO_PUBLIC_BACKEND_URL ||
+      "https://n-backend-app.onrender.com",
     mvpBackend: "https://nirveonx-mvp-backend.onrender.com",
     mvpServer: "https://nirveonx-mvp.onrender.com",
   },
@@ -31,33 +34,22 @@ export const API_BASE_URLS = {
 export const API_ROUTES = {
   auth: {
     login: "/auth/login",
-    signup: "/auth/local", // Backend uses /auth/local for registration
+    signup: "/auth/register",
     logout: "/auth/logout",
-    profile: "/auth/profile",
-    googleAuth: "/auth/google",
+    profile: "/auth/user",
+    googleAuth: "/auth/google/mobile",
     forgotPassword: "/auth/forgot-password",
+    resetPassword: "/auth/reset-password",
   },
-  teams: {
-    list: "/teams",
-    detail: "/teams/:id",
-    create: "/teams",
-    update: "/teams/:id",
-    delete: "/teams/:id",
+  chats: {
+    list: "/api/chats",
+    create: "/api/chats",
+    detail: "/api/chats/:id",
+    update: "/api/chats/:id",
+    delete: "/api/chats/:id",
   },
-  companies: {
-    list: "/companies",
-    detail: "/companies/:id",
-    reviews: "/companies/:id/reviews",
-  },
-  certificates: {
-    list: "/certificates",
-    verify: "/certificates/verify",
-  },
-  games: {
-    stats: "/games/stats",
-    bubble: "/games/bubble",
-  },
-  ambulance: {
-    getByCity: "/get-city-ambulance",
+  messages: {
+    list: "/api/messages/:chatId",
+    send: "/api/messages/:chatId",
   },
 };

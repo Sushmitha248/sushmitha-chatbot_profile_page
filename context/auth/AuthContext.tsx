@@ -25,14 +25,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-
-  // RESTORE AUTH ON APP START
+  // Restore auth on app start
   useEffect(() => {
     (async () => {
       try {
         const savedAuth = await authStorage.load();
-        if (savedAuth) {
+        if (savedAuth?.token) {
           setAuth(savedAuth);
+          // Try to refresh user data
+          try {
+            const user = await authApi.getProfile();
+            setAuth(prev => ({ ...prev, user }));
+            await authStorage.save(user, savedAuth.token);
+          } catch {
+            // Token might be expired, clear auth
+            await authStorage.clear();
+            setAuth({ user: null, token: null });
+          }
         }
       } catch {
         // silent fail
@@ -42,8 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-
-  // HELPERS
+  // Helpers
   const startLoading = () => {
     setLoading(true);
     setError(null);
@@ -54,16 +62,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const handleError = (err: unknown, fallback: string) => {
-    if (err instanceof Error) {
-      setError(err.message);
-      throw err;
-    }
-    setError(fallback);
-    throw new Error(fallback);
+    const message = err instanceof Error ? err.message : fallback;
+    setError(message);
+    throw new Error(message);
   };
 
-
-  // LOGIN
+  // Login
   const login = async (email: string, password: string) => {
     try {
       startLoading();
@@ -74,12 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const res = await authApi.login(email, password);
 
-      const nextAuth = {
+      setAuth({
         user: res.user,
         token: res.token,
-      };
-
-      setAuth(nextAuth);
+      });
       await authStorage.save(res.user, res.token);
     } catch (err) {
       handleError(err, "Login failed");
@@ -88,12 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // SIGNUP
-  const signup = async (
-    name: string,
-    email: string,
-    password: string
-  ) => {
+  // Signup
+  const signup = async (name: string, email: string, password: string) => {
     try {
       startLoading();
 
@@ -103,12 +101,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const res = await authApi.signup(name, email, password);
 
-      const nextAuth = {
+      setAuth({
         user: res.user,
         token: res.token,
-      };
-
-      setAuth(nextAuth);
+      });
       await authStorage.save(res.user, res.token);
     } catch (err) {
       handleError(err, "Signup failed");
@@ -117,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // FORGOT PASSWORD
+  // Forgot password
   const forgotPassword = async (email: string) => {
     try {
       startLoading();
@@ -134,8 +130,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // LOGOUT
+  // Logout
   const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // ignore logout API errors
+    }
     await authStorage.clear();
     setAuth({
       user: null,
@@ -143,15 +144,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  // Refresh user data
+  const refreshUser = async () => {
+    if (!auth.token) return;
+    
+    try {
+      const user = await authApi.getProfile();
+      setAuth(prev => ({ ...prev, user }));
+      if (auth.token) {
+        await authStorage.save(user, auth.token);
+      }
+    } catch (err) {
+      console.error("Failed to refresh user:", err);
+    }
+  };
+
   const clearError = () => setError(null);
 
-  // CONTEXT VALUE
   return (
     <AuthContext.Provider
       value={{
         user: auth.user,
         token: auth.token,
-        isAuthenticated: !!auth.user,
+        isAuthenticated: !!auth.user && !!auth.token,
         loading,
         error,
         login,
@@ -159,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         forgotPassword,
         logout,
         clearError,
+        refreshUser,
       }}
     >
       {children}
@@ -166,7 +182,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// HOOK
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
