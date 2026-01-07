@@ -6,7 +6,7 @@ import {
   ReactNode,
   useCallback,
 } from "react";
-import { chatApi, Chat, Message } from "@/services/chat/chat.api";
+import { chatService, Chat, Message } from "@/services/chat/chat.service";
 import { useAuth } from "@/context/auth/AuthContext";
 
 // Extended types
@@ -66,7 +66,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     
     setLoading(true);
     try {
-      const apiChats = await chatApi.getChats();
+      const apiChats = await chatService.getChats();
       setChats(apiChats.map(chat => ({
         ...chat,
         pinned: chat.pinned || false,
@@ -88,7 +88,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const loadMessages = async (chatId: string) => {
     try {
-      const apiMessages = await chatApi.getMessages(chatId);
+      const apiMessages = await chatService.getMessages(chatId);
       setMessages(prev => ({
         ...prev,
         [chatId]: apiMessages,
@@ -100,8 +100,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   // Create new chat
   const createChat = async (firstMessage?: string): Promise<string> => {
-    const newChat = await chatApi.createChat(
-      firstMessage?.slice(0, 50) || "New chat"
+    const newChat = await chatService.createChat(
+      firstMessage?.slice(0, 50) || "New chat", "general"
     );
     
     if (!newChat) {
@@ -141,7 +141,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       return existing.id;
     }
     
-    const newChat = await chatApi.createChat(title, type);
+    const newChat = await chatService.createChat(title, type);
     if (newChat) {
       setChats(prev => [newChat, ...prev]);
       setMessages(prev => ({ ...prev, [newChat.id]: [] }));
@@ -181,7 +181,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }
     
     // Send to API
-    const result = await chatApi.sendMessage(chatId, content);
+    const result = await chatService.sendMessage(chatId, content);
     
     if (result) {
       // Replace temp message with real ones
@@ -211,7 +211,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   // Delete chat
   const deleteChat = async (chatId: string) => {
-    await chatApi.deleteChat(chatId);
+    await chatService.deleteChat(chatId);
     setChats(prev => prev.filter(c => c.id !== chatId));
     setMessages(prev => {
       const copy = { ...prev };
@@ -225,7 +225,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   // Rename chat
   const renameChat = async (chatId: string, title: string) => {
-    await chatApi.updateChat(chatId, { title });
+    await chatService.updateChat(chatId, { title });
     setChats(prev => prev.map(c =>
       c.id === chatId ? { ...c, title } : c
     ));
@@ -236,7 +236,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const chat = chats.find(c => c.id === chatId);
     if (!chat) return;
     
-    await chatApi.updateChat(chatId, { pinned: !chat.pinned });
+    await chatService.updateChat(chatId, { pinned: !chat.pinned });
     setChats(prev => prev.map(c =>
       c.id === chatId ? { ...c, pinned: !c.pinned } : c
     ));
@@ -244,7 +244,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   // Archive chat
   const archiveChat = async (chatId: string) => {
-    await chatApi.updateChat(chatId, { archived: true });
+    await chatService.updateChat(chatId, { archived: true });
     setChats(prev => prev.filter(c => c.id !== chatId));
     if (activeChatId === chatId) {
       setActiveChatId(null);

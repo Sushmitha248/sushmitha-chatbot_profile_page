@@ -1,6 +1,7 @@
-export { authApi } from './auth/auth.api';
-export { chatApi } from './chat/chat.api';
-export { mcpService } from './mcpService';
-export { ambulanceService } from './ambulanceService';
-export { gameService } from './gameService';
-export { backendClient, mvpBackendClient } from './client';
+// Re-export all services
+export * from './auth/auth.api';
+export * from './chat/chat.api';
+export * from './mcpService';
+export * from './ambulanceService';
+export * from './gameService';
+export * from './client';

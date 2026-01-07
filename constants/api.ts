@@ -2,9 +2,9 @@ const API_ENV = process.env.EXPO_PUBLIC_API_ENV || "development";
 
 const API_ENDPOINTS = {
   development: {
-    backend: "http://localhost:3000",
+    backend: "http://localhost:5000",
     mvpBackend: "http://localhost:9000",
-    mvpServer: "http://localhost:4000",
+    mvpServer: "http://localhost:4000", // MCP Server - Fixed port!
   },
   staging: {
     backend: "https://api-staging.nirveonx.com",
@@ -12,12 +12,9 @@ const API_ENDPOINTS = {
     mvpServer: "https://mvp-server-staging.nirveonx.com",
   },
   production: {
-    // Uses existing N-Backend
-    backend:
-      process.env.EXPO_PUBLIC_BACKEND_URL ||
-      "https://n-backend-0gv7.onrender.com",
-    mvpBackend: "https://nirveonx-mvp-backend.onrender.com",
-    mvpServer: "https://nirveonx-mvp.onrender.com",
+    backend: "https://api.nirveonx.com",
+    mvpBackend: "https://mvp-backend.nirveonx.com",
+    mvpServer: "https://mvp-server.nirveonx.com",
   },
 };
 
@@ -34,22 +31,33 @@ export const API_BASE_URLS = {
 export const API_ROUTES = {
   auth: {
     login: "/auth/login",
-    signup: "/auth/register",
+    signup: "/auth/local",
     logout: "/auth/logout",
     profile: "/auth/user",
-    googleAuth: "/auth/google/mobile",
+    googleAuth: "/auth/google",
     forgotPassword: "/auth/forgot-password",
-    resetPassword: "/auth/reset-password",
   },
-  chats: {
-    list: "/api/chats",
-    create: "/api/chats",
-    detail: "/api/chats/:id",
-    update: "/api/chats/:id",
-    delete: "/api/chats/:id",
+  teams: {
+    list: "/teams",
+    detail: "/teams/:id",
+    create: "/teams",
+    update: "/teams/:id",
+    delete: "/teams/:id",
   },
-  messages: {
-    list: "/api/messages/:chatId",
-    send: "/api/messages/:chatId",
+  companies: {
+    list: "/companies",
+    detail: "/companies/:id",
+    reviews: "/companies/:id/reviews",
+  },
+  certificates: {
+    list: "/certificates",
+    verify: "/certificates/verify",
+  },
+  games: {
+    stats: "/games/stats",
+    bubble: "/games/bubble",
+  },
+  ambulance: {
+    getByCity: "/get-city-ambulance",
   },
 };

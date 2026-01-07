@@ -1,155 +1,86 @@
-import { backendClient } from "@/services/client";
-import { getAuthToken } from "@/services/auth/auth.api";
+import { Chat, Message } from "@/context/chat/chat.types";
+import { mvpBackendClient } from "@/services/client";
+import { API_ROUTES } from "@/constants/api";
 
-// Types
-export interface Chat {
-  id: string;
-  title: string;
-  type: "default" | "curaforge" | "wellip" | "platform";
-  pinned: boolean;
-  archived: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+export type { Chat, Message };
 
-export interface Message {
-  id: string;
-  chatId: string;
-  role: "user" | "assistant";
-  content: string;
-  createdAt: string;
-}
-
-// Chat API
 export const chatApi = {
-  // Get all chats for current user
   async getChats(): Promise<Chat[]> {
     try {
-      const response = await backendClient.get<{ chats: any[] }>("/api/chats");
-      return (response.chats || []).map((chat) => ({
-        id: chat._id || chat.id,
-        title: chat.title,
-        type: chat.type || "default",
-        pinned: chat.pinned || false,
-        archived: chat.archived || false,
-        createdAt: chat.createdAt,
-        updatedAt: chat.updatedAt,
-      }));
+      const response = await mvpBackendClient.get<any>('/chats', { includeAuth: false });
+      return response.data || [];
     } catch (error) {
-      console.error("Get chats error:", error);
+      console.error('Error fetching chats:', error);
       return [];
     }
   },
 
-  // Create new chat
-  async createChat(title?: string, type?: string): Promise<Chat | null> {
+  async createChat(title: string, type: 'general' | 'health' | 'emergency'): Promise<Chat> {
     try {
-      const response = await backendClient.post<{ chat: any }>("/api/chats", {
+      const response = await mvpBackendClient.post<any>(
+        '/chats',
+        { title, type },
+        { includeAuth: false }
+      );
+      return response.data || {
+        id: Date.now().toString(),
         title,
         type,
-      });
-      const chat = response.chat;
-      return {
-        id: chat._id || chat.id,
-        title: chat.title,
-        type: chat.type || "default",
-        pinned: chat.pinned || false,
-        archived: chat.archived || false,
-        createdAt: chat.createdAt,
-        updatedAt: chat.updatedAt,
+        messages: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
     } catch (error) {
-      console.error("Create chat error:", error);
-      return null;
+      throw new Error(error instanceof Error ? error.message : 'Failed to create chat');
     }
   },
 
-  // Update chat (rename, pin, archive)
-  async updateChat(
-    chatId: string,
-    data: { title?: string; pinned?: boolean; archived?: boolean }
-  ): Promise<Chat | null> {
-    try {
-      const response = await backendClient.put<{ chat: any }>(
-        `/api/chats/${chatId}`,
-        data
-      );
-      const chat = response.chat;
-      return {
-        id: chat._id || chat.id,
-        title: chat.title,
-        type: chat.type || "default",
-        pinned: chat.pinned || false,
-        archived: chat.archived || false,
-        createdAt: chat.createdAt,
-        updatedAt: chat.updatedAt,
-      };
-    } catch (error) {
-      console.error("Update chat error:", error);
-      return null;
-    }
-  },
-
-  // Delete chat
-  async deleteChat(chatId: string): Promise<boolean> {
-    try {
-      await backendClient.delete(`/api/chats/${chatId}`);
-      return true;
-    } catch (error) {
-      console.error("Delete chat error:", error);
-      return false;
-    }
-  },
-
-  // Get messages for a chat
   async getMessages(chatId: string): Promise<Message[]> {
     try {
-      const response = await backendClient.get<{ messages: any[] }>(
-        `/api/messages/${chatId}`
-      );
-      return (response.messages || []).map((msg) => ({
-        id: msg._id || msg.id,
-        chatId: msg.chatId,
-        role: msg.role,
-        content: msg.content,
-        createdAt: msg.createdAt,
-      }));
+      const response = await mvpBackendClient.get<any>(`/chats/${chatId}`, { includeAuth: false });
+      return response.data || [];
     } catch (error) {
-      console.error("Get messages error:", error);
+      console.error('Error fetching messages:', error);
       return [];
     }
   },
 
-  // Send message and get AI response
-  async sendMessage(
-    chatId: string,
-    content: string
-  ): Promise<{ userMessage: Message; aiMessage: Message } | null> {
+  async sendMessage(chatId: string, content: string): Promise<Message> {
     try {
-      const response = await backendClient.post<{
-        userMessage: any;
-        aiMessage: any;
-      }>(`/api/messages/${chatId}`, { content });
-
-      return {
-        userMessage: {
-          id: response.userMessage.id,
-          chatId,
-          role: "user",
-          content: response.userMessage.content,
-          createdAt: response.userMessage.createdAt,
-        },
-        aiMessage: {
-          id: response.aiMessage.id,
-          chatId,
-          role: "assistant",
-          content: response.aiMessage.content,
-          createdAt: response.aiMessage.createdAt,
-        },
+      const response = await mvpBackendClient.post<any>(
+        '/messages',
+        { chatId, content },
+        { includeAuth: false }
+      );
+      return response.data || {
+        id: Date.now().toString(),
+        content,
+        timestamp: new Date().toISOString(),
+        sender: 'user',
       };
     } catch (error) {
-      console.error("Send message error:", error);
-      return null;
+      throw new Error(error instanceof Error ? error.message : 'Failed to send message');
+    }
+  },
+
+  async deleteChat(chatId: string): Promise<void> {
+    try {
+      await mvpBackendClient.delete(`/chats/${chatId}`, { includeAuth: false });
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : 'Failed to delete chat');
+    }
+  },
+
+  async updateChat(chatId: string, updates: Partial<Chat>): Promise<Chat> {
+    try {
+      const response = await mvpBackendClient.put<any>(
+        `/chats/${chatId}`,
+        updates,
+        { includeAuth: false }
+      );
+      return response.data || response;
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : 'Failed to update chat');
     }
   },
 };

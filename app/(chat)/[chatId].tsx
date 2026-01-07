@@ -21,6 +21,7 @@ import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import Entypo from "@expo/vector-icons/Entypo";
 import { useChat } from "@/context/chat/ChatContext";
 import { ChatSidebar } from "@/components/sidebar/ChatSidebar";
+import Markdown from "react-native-markdown-display";
 
 const { width, height } = Dimensions.get("window");
 const SIDEBAR_WIDTH = width * 0.78;
@@ -230,13 +231,25 @@ export default function ChatScreen() {
                           : "bg-[#12171F] border border-[#1E2530] rounded-bl-md"
                       }`}
                     >
-                      <Text
-                        className={`text-sm leading-6 ${
-                          msg.role === "user" ? "text-[#0A0E14]" : "text-[#E5E7EB]"
-                        }`}
+                      <Markdown
+                        style={{
+                          body: {
+                            color: msg.role === "user" ? "#0A0E14" : "#E5E7EB",
+                            fontSize: 14,
+                            lineHeight: 22,
+                          },
+                          strong: {
+                            fontWeight: "700",
+                            color: msg.role === "user" ? "#0A0E14" : "#fff",
+                          },
+                          paragraph: {
+                            marginTop: 0,
+                            marginBottom: 8,
+                          },
+                        }}
                       >
                         {msg.content}
-                      </Text>
+                      </Markdown>
                     </View>
                   </View>
                 ))}

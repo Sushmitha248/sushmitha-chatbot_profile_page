@@ -1,0 +1,304 @@
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+Resolved "production" environment for the build. Learn more: https://docs.expo.dev/eas/environment-variables/#setting-the-environment-for-your-builds
+No environment variables with visibility "Plain text" and "Sensitive" found for the "production" environment on EAS.
+
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+✔ Using remote Android credentials (Expo server)
+✔ Using Keystore from configuration: Build Credentials bITd_mipnX (default)
+⠋ Computing project fingerprint⠙ Computing project fingerprint⠹ Computing project fingerprint⠸ Computing project fingerprint⠼ Computing project fingerprint⠴ Computing project fingerprint⠦ Computing project fingerprint⠧ Computing project fingerprint⠇ Computing project fingerprint✔ Computed project fingerprint
+ANDROID_NDK_HOME environment variable was not specified, continuing build without NDK
+[SETUP_WORKINGDIR] Preparing workingdir /var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5
+[START_BUILD] Starting build
+  "job": {
+    "type": "managed",
+    "platform": "android",
+    "projectRootDirectory": ".",
+    "projectArchive": {
+      "type": "PATH",
+      "path": "/var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-cli-nodejs/49400814-6f3a-439e-b832-0927031259f6.tar.gz"
+    },
+    "builderEnvironment": {
+      "env": {}
+    },
+    "cache": {
+      "disabled": false,
+      "paths": [],
+      "clear": false
+    },
+    "updates": {},
+    "buildType": "app-bundle",
+    "username": "rithwik_566",
+    "experimental": {},
+    "mode": "build",
+    "triggeredBy": "EAS_CLI",
+    "appId": "5d921a4c-a55c-4d73-8586-7c62dae372ec",
+    "initiatingUserId": "975c5047-c7db-4f71-99da-3d7435f2edd6"
+  }
+Local build, skipping project archive refresh
+[READ_PACKAGE_JSON] Using package.json:
+[READ_PACKAGE_JSON] {
+  "name": "nirveonx-app",
+  "main": "expo-router/entry",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/ngrok": "^4.1.3",
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.1.8",
+    "expo": "~54.0.31",
+    "expo-blur": "~15.0.8",
+    "expo-constants": "~18.0.12",
+    "expo-font": "~14.0.10",
+    "expo-haptics": "~15.0.8",
+    "expo-linking": "~8.0.11",
+    "expo-router": "~6.0.21",
+    "expo-secure-store": "~15.0.8",
+    "expo-splash-screen": "~31.0.13",
+    "expo-status-bar": "~3.0.9",
+    "nativewind": "^4.2.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0",
+    "react-native-toast-message": "^2.3.3",
+    "react-native-web": "~0.21.0",
+    "react-native-worklets": "^0.5.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "react-test-renderer": "19.1.0",
+    "typescript": "~5.9.2"
+  },
+  "private": true
+}
+[INSTALL_DEPENDENCIES] Running "npm ci --include=dev" in /var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build directory
+[INSTALL_DEPENDENCIES] npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+[INSTALL_DEPENDENCIES] npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+[INSTALL_DEPENDENCIES] npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[INSTALL_DEPENDENCIES] npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[INSTALL_DEPENDENCIES] npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[INSTALL_DEPENDENCIES] npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[INSTALL_DEPENDENCIES] npm warn deprecated uuid@3.4.0: Please upgrade  to version 7 or higher.  Older versions may use Math.random() in certain circumstances, which is known to be problematic.  See https://v8.dev/blog/math-random for details.
+[INSTALL_DEPENDENCIES] added 786 packages, and audited 787 packages in 3s
+[INSTALL_DEPENDENCIES] 78 packages are looking for funding
+[INSTALL_DEPENDENCIES]   run `npm fund` for details
+[INSTALL_DEPENDENCIES] 
+[INSTALL_DEPENDENCIES] found 0 vulnerabilities
+The NODE_ENV environment variable is required but was not specified. Ensure the project is bundled with Expo CLI or NODE_ENV is set.
+Proceeding without mode-specific .env
+env: load .env
+env: export EXPO_PUBLIC_API_ENV EXPO_PUBLIC_BACKEND_URL EXPO_PUBLIC_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_BACKEND_URL EXPO_PUBLIC_MVP_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_SERVER_URL EXPO_PUBLIC_MVP_SERVER_TIMEOUT EXPO_PUBLIC_APP_NAME EXPO_PUBLIC_APP_VERSION
+[READ_APP_CONFIG] Using app configuration:
+[READ_APP_CONFIG] {
+  "name": "NirveonX",
+  "slug": "nirveonx-app",
+  "version": "2.0.0",
+  "orientation": "portrait",
+  "icon": "./assets/images/icon.png",
+  "scheme": "nirveonxapp",
+  "userInterfaceStyle": "automatic",
+  "newArchEnabled": true,
+  "splash": {
+    "image": "./assets/images/splash-icon.png",
+    "resizeMode": "contain",
+    "backgroundColor": "#0A0E14"
+  },
+  "ios": {
+    "supportsTablet": true
+  },
+  "android": {
+    "package": "com.nirveonx.app",
+    "adaptiveIcon": {
+      "foregroundImage": "./assets/images/adaptive-icon.png",
+      "backgroundColor": "#0A0E14"
+    },
+    "edgeToEdgeEnabled": true,
+    "softwareKeyboardLayoutMode": "resize",
+    "predictiveBackGestureEnabled": false
+  },
+  "web": {
+    "bundler": "metro",
+    "output": "static",
+    "favicon": "./assets/images/favicon.png"
+  },
+  "plugins": [
+    "expo-router",
+    "expo-secure-store"
+  ],
+  "experiments": {
+    "typedRoutes": true
+  },
+  "extra": {
+    "router": {},
+    "eas": {
+      "projectId": "5d921a4c-a55c-4d73-8586-7c62dae372ec"
+    }
+  },
+  "sdkVersion": "54.0.0",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ]
+}
+[RUN_EXPO_DOCTOR] Running "expo doctor"
+[RUN_EXPO_DOCTOR] env: load .env
+[RUN_EXPO_DOCTOR] env: export EXPO_PUBLIC_API_ENV EXPO_PUBLIC_BACKEND_URL EXPO_PUBLIC_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_BACKEND_URL EXPO_PUBLIC_MVP_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_SERVER_URL EXPO_PUBLIC_MVP_SERVER_TIMEOUT EXPO_PUBLIC_APP_NAME EXPO_PUBLIC_APP_VERSION
+[RUN_EXPO_DOCTOR] Running 17 checks on your project...
+[RUN_EXPO_DOCTOR] 16/17 checks passed. 1 checks failed. Possible issues detected:
+[RUN_EXPO_DOCTOR] Use the --verbose flag to see more details about passed checks.
+[RUN_EXPO_DOCTOR] ✖ Check Expo config (app.json/ app.config.js) schema
+[RUN_EXPO_DOCTOR] Error validating asset fields in /private/var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build/app.json:
+[RUN_EXPO_DOCTOR]  Field: icon - image should be square, but the file at './assets/images/icon.png' has dimensions 298x250.
+[RUN_EXPO_DOCTOR]  Field: Android.adaptiveIcon.foregroundImage - image should be square, but the file at './assets/images/adaptive-icon.png' has dimensions 298x250.
+[RUN_EXPO_DOCTOR] Advice:
+[RUN_EXPO_DOCTOR] Resolve schema errors in your app config. Learn more: https://docs.expo.dev/workflow/configuration/
+[RUN_EXPO_DOCTOR] 1 check failed, indicating possible issues with the project.
+[RUN_EXPO_DOCTOR] Command "expo doctor" failed.
+Error: npx -y expo-doctor exited with non-zero code: 1
+    at ChildProcess.completionListener (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/spawn-async/build/spawnAsync.js:42:23)
+    at Object.onceWrapper (node:events:623:26)
+    at ChildProcess.emit (node:events:508:28)
+    at maybeClose (node:internal/child_process:1085:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5)
+    ...
+    at spawnAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/spawn-async/build/spawnAsync.js:7:23)
+    at spawn (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/turtle-spawn/dist/index.js:16:47)
+    at runExpoDoctor (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/common/setup.js:124:52)
+    at async /Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/common/setup.js:103:17
+    at async BuildContext.runBuildPhase (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/context.js:123:28)
+    at async setupAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/common/setup.js:101:9)
+    at async buildAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/android.js:72:5)
+    at async runBuilderWithHooksAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/common.js:12:13)
+    at async Object.androidBuilder (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/android.js:59:16)
+    at async buildAndroidAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/eas-cli-local-build-plugin/dist/android.js:44:12)
+[PREBUILD] env: load .env
+[PREBUILD] env: export EXPO_PUBLIC_API_ENV EXPO_PUBLIC_BACKEND_URL EXPO_PUBLIC_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_BACKEND_URL EXPO_PUBLIC_MVP_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_SERVER_URL EXPO_PUBLIC_MVP_SERVER_TIMEOUT EXPO_PUBLIC_APP_NAME EXPO_PUBLIC_APP_VERSION
+[PREBUILD] - Creating native directory (./android)
+[PREBUILD] ✔ Created native directory
+[PREBUILD] - Updating package.json
+[PREBUILD] ✔ Updated package.json | no changes
+[PREBUILD] - Running prebuild
+[PREBUILD] » android: userInterfaceStyle: Install expo-system-ui in your project to enable this feature.
+[PREBUILD] - Running prebuild
+[PREBUILD] ✔ Finished prebuild
+[PREBUILD] Running "npm install" in /var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build directory
+[PREBUILD] up to date, audited 787 packages in 876ms
+[PREBUILD] 78 packages are looking for funding
+[PREBUILD]   run `npm fund` for details
+[PREBUILD] found 0 vulnerabilities
+[PREPARE_CREDENTIALS] Writing secrets to the project's directory
+[PREPARE_CREDENTIALS] Injecting signing config into build.gradle
+[EAGER_BUNDLE] env: load .env
+[EAGER_BUNDLE] env: export EXPO_PUBLIC_API_ENV EXPO_PUBLIC_BACKEND_URL EXPO_PUBLIC_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_BACKEND_URL EXPO_PUBLIC_MVP_BACKEND_TIMEOUT EXPO_PUBLIC_MVP_SERVER_URL EXPO_PUBLIC_MVP_SERVER_TIMEOUT EXPO_PUBLIC_APP_NAME EXPO_PUBLIC_APP_VERSION
+[EAGER_BUNDLE] Starting Metro Bundler
+[EAGER_BUNDLE] Android node_modules/expo-router/entry.js ▓▓▓▓▓░░░░░░░░░░░ 34.6% (427/726)
+[EAGER_BUNDLE] Android node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 93.5% (1256/1311)
+[EAGER_BUNDLE] Android Bundled 6686ms node_modules/expo-router/entry.js (1392 modules)
+[EAGER_BUNDLE] Writing bundle output to: /var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/1mhaq5kv0mj/index.js
+[EAGER_BUNDLE] Copying 36 asset files
+[EAGER_BUNDLE] Done writing bundle output
+[RUN_GRADLEW] Running 'gradlew :app:bundleRelease' in /var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build/android
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors
+[RUN_GRADLEW] SKIPPED
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors
+[RUN_GRADLEW] SKIPPED
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:processResources
+[RUN_GRADLEW] > Task :gradle-plugin:shared:processResources NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:compileKotlin
+[RUN_GRADLEW] > Task :gradle-plugin:shared:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:classes UP-TO-DATE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:jar
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:compileKotlin
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:classes
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:jar
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:processResources
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:processResources
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:processResources
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:classes
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:jar
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:compileKotlin
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:compileJava
+[RUN_GRADLEW] NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:classes
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:jar
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:compileKotlin
+[RUN_GRADLEW] w: file:///private/var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/android/AndroidLibraryExtension.kt:9:24 'var targetSdk: Int?' is deprecated. Will be removed from library DSL in v9.0. Use testOptions.targetSdk or/and lint.targetSdk instead.
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:classes
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:jar
+[RUN_GRADLEW] > Configure project :
+[RUN_GRADLEW] [32m[ExpoRootProject][0m Using the following versions:
+[RUN_GRADLEW]   - buildTools:  [32m36.0.0[0m
+[RUN_GRADLEW]   - minSdk:      [32m24[0m
+[RUN_GRADLEW]   - compileSdk:  [32m36[0m
+[RUN_GRADLEW]   - targetSdk:   [32m36[0m
+[RUN_GRADLEW]   - ndk:         [32m27.1.12297006[0m
+[RUN_GRADLEW] - kotlin:      [32m2.1.20[0m
+[RUN_GRADLEW]   - ksp:         [32m2.1.20-2.0.1[0m
+[RUN_GRADLEW] [Incubating] Problems report is available at: file:///private/var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build/android/build/reports/problems/problems-report.html
+[RUN_GRADLEW] FAILURE: Build failed with an exception.
+[RUN_GRADLEW] * Where:
+[RUN_GRADLEW] Build file '/private/var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build/android/build.gradle' line: 24
+[RUN_GRADLEW] * What went wrong:
+[RUN_GRADLEW] A problem occurred evaluating root project 'NirveonX'.
+[RUN_GRADLEW] > Failed to apply plugin 'com.facebook.react.rootproject'.
+[RUN_GRADLEW]    > A problem occurred configuring project ':app'.
+[RUN_GRADLEW]       > SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable or by setting the sdk.dir path in your project's local properties file at '/private/var/folders/9l/xsgtxjyd4qs0hcmzfy2_nn6c0000gn/T/eas-build-local-nodejs/815f1b11-0317-468d-afb4-868c80969ab5/build/android/local.properties'.
+[RUN_GRADLEW] * Try:
+[RUN_GRADLEW] > Run with --stacktrace option to get the stack trace.
+[RUN_GRADLEW] Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+[RUN_GRADLEW] You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+[RUN_GRADLEW] For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+[RUN_GRADLEW] > Run with --info or --debug option to get more log output.
+[RUN_GRADLEW] > Run with --scan to get full insights.
+[RUN_GRADLEW] > Get more help at https://help.gradle.org.
+[RUN_GRADLEW] BUILD FAILED in 3s
+[RUN_GRADLEW] 24 actionable tasks: 24 executed
+[RUN_GRADLEW] Error: Gradle build failed with unknown error. See logs for the "Run gradlew" phase for more information.
+
+Build failed
+Gradle build failed with unknown error. See logs for the "Run gradlew" phase for more information.
+Error: Gradle build failed with unknown error. See logs for the "Run gradlew" phase for more information.
+    at resolveBuildPhaseErrorAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/buildErrors/detectError.js:69:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async BuildContext.handleBuildPhaseErrorAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/context.js:192:28)
+    at async BuildContext.runBuildPhase (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/context.js:135:35)
+    at async buildAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/android.js:183:5)
+    at async runBuilderWithHooksAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/common.js:12:13)
+    at async Object.androidBuilder (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/android.js:59:16)
+    at async buildAndroidAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/eas-cli-local-build-plugin/dist/android.js:44:12)
+    at async buildAsync (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/eas-cli-local-build-plugin/dist/build.js:55:29)
+    at async main (/Users/sairithwikbejadi/.npm/_npx/51b74c4db9e60cb6/node_modules/eas-cli-local-build-plugin/dist/main.js:16:9)
+npx -y eas-cli-local-build-plugin@1.0.243 eyJqb2IiOnsidHlwZSI6Im1hbmFnZWQiLCJwbGF0Zm9ybSI6ImFuZHJvaWQiLCJwcm9qZWN0Um9vdERpcmVjdG9yeSI6Ii4iLCJwcm9qZWN0QXJjaGl2ZSI6eyJ0eXBlIjoiUEFUSCIsInBhdGgiOiIvdmFyL2ZvbGRlcnMvOWwveHNndHhqeWQ0cXMwaGNtemZ5Ml9ubjZjMDAwMGduL1QvZWFzLWNsaS1ub2RlanMvNDk0MDA4MTQtNmYzYS00MzllLWI4MzItMDkyNzAzMTI1OWY2LnRhci5neiJ9LCJidWlsZGVyRW52aXJvbm1lbnQiOnsiZW52Ijp7fX0sImNhY2hlIjp7ImRpc2FibGVkIjpmYWxzZSwicGF0aHMiOltdLCJjbGVhciI6ZmFsc2V9LCJzZWNyZXRzIjp7ImJ1aWxkQ3JlZGVudGlhbHMiOnsia2V5c3RvcmUiOnsiZGF0YUJhc2U2NCI6Ii91Mys3UUFBQUFJQUFBQUJBQUFBQVFBZ01tTXdZbVl3TkRBeVlqSTNaVFptWmpBMVlUWTROV0l3TURGbU5qTXhObU1BQUFHYmo3ZStpd0FBQlA4d2dnVDdNQXdHQ2lzR0FRUUJLZ0lSQVFFRWdnVHA4M0lWeFp2cXRMcnpHOTYwNGtCVVp2TjBsUklzMFdjdkcreUJSRlVsRzExYy83aENOSVhJMzRlSEtvL3BTckNQWTFmZ2krSVBpUEU3Y21hY3hsd2wyTjczZ1JOdGNzbnBvd0F5T1RZWnRyMEtPVUdVUVgwTmUzN1lBT0tKNnBhQ2YrMXNqcThxWCt6MjhyczRENmt2QWRFbGxxNEY1RStEVjZvaWxjZktRdFpPU0J2eTR2allDbjh5V1NTdWFYVkd6bHhFWVI4dWw5NHFlQUtYMkYrTUJUbEpZTHN6amp1RktwMTNZWnhUL3VFMWRYMEJHYnFkRERYUUx1L0M1YklWUWVLTGNJTmMzWmk5eUZvSGhpbWdEWTExWlI4anpWMi81VU1QaXQ1M3JuQXJBM0dsWmJBaDNtd3I3THhHWjR6a2hobXV1SkxpazRwTkxLb25zVFJFVTdqY1VoZjZESWtmSzZ4eXhWamdyRlVWazNUTnlDRjhhUy9SUUp4eEpNNlNFNjZaS3NIdG5DMzZyTFk4TXNUR1lXeXdocDFZZW0zaUs4N3NhcjgyMXQ5SUxQcG5NVWJPUXJmaEpjYm5EOFBGSTYvQU1FU3FPTm02WTlpUmNLTmdmMTliUElKVUJnbGN4aXh2R0NrV2dzN3NRdmZhSndoMUlXaVlHWEFyU2RvN21ZWGpZY1NpU0dneE1nQTk3MEkvTGZwazV1ZGNCY3l0ZmY5WXpYVWlWRktSazlOTEdNUGt2aFdocVI2bXlGNWw1R1Q0bGtkWHNQZEE1QmQxcDA5WE00MEN4L01NSmxmUUx4UGZhOE9mRUZvdXdCNk9zeGh2WmllcllxQ09hbFYzMlNNVWg0RzY3d2hMS1VTZ0dmd3V2eEg1Y2FOalM4SisyU0ZETTRMT2pWVVFhTjNxY0tEbENFdy9uV3c2aGJQM3ZSOXdNYzZyTjRWdUJDMEdSRGltNWNSckJjd0RiR3RtdjdObUd1dHBISTNWemFiRkU3L1NsY0FOUTJiSjNiMzNuTndVTnkwempOVXRGd2E5enpCVU9QU3JuME9KWjFJT2Q4YnpjSyt4MjdWaDBOTlBCNzEyeVVZdDdUWTIyR0xydVo3WXpOMnNJRm45RHdvazNDUjcyN016SEJCa0xHaXZuRnpTWFBMY1lWeXMxbjd5WUU1T2JncWpNVTFJdUw2Umg3ejVSMDE4YXhFVFpzUkVOK3p1djR1U1JZQjAyL1FaMWhZTm1OSGpOL1grMEhzaWVIRlVueG8yRTh4a1dGMUtkWnE3VWpaajFKZFNuRXFIL01KZEJka0pldGRNS253bGdOWUIxSHBIUE1RdjhqOUlORnhTNm5OWnpxbWVvZGV3WlFCcW9mZGlHZ1hnM1liRTh1TFp6ckJJM3h6WlA4d24rTE1YcEhYZlZEaDNWZ3Jqc0U1ZDZNbWhSWEpDZWs5SDMvVEt6UHpRanErQnhCcE8vV3RUbkFPVStUQXFvODhON3FITG55a25QakRUcG1UZDEvSHR4eUt4RTUxNEs3TmtIWU1zbTVaYUMrUTZsN05ManE4U0tVc08zQ0dBSnFMU1lWdzVDcVVzalBqYzVNOW9qaFN1SFBmNmxyWTB6TDR5TzUxam9qV0F4ZzRjOVp4M3puYlY1SkxBS1VNWWN1aTNxRVBiK3BKd1ltSm5CTXF5aTMvcGF1N2ZrbG9Pb3k0bkhCcnlPUHZqSGIwRDRJOFhDODAvU01DYTBGdzJOVFlZQmw5blZPdE1MSVlZVkZSZzlUY2VMYVMwVitoTTFpUTM0ZnVPTWJyNUdnOWZ3cUdmbms5RlpQeVhPVXRXWVZzc0RMUlJjT1BXZlZRdUpQTmxaanp3aW1td0hVcDdFVnNsWE9LbWhYaU82aCtCME90VGNhYjJ6ZzQxOXVKR2xsdUNwdXRpWDFKRCtoek1RUE5aa3R2THQvNXNTdjVzZVNISE9XZHAvVzFONDFRNTcvajdrSEZpakNMalJYeTBqOXF4UG51RTl2T1NBOUtNMXYyYU9oWXJHMUVtU1RaVHNMR2YyeG1PNVg1NFhianJZdUtUYUljKzlsZmlnRWJLbjRMOGVESzYyZXd3bjM0YmlpRzFnQTBEUDVMS2xQMHFPTlpodVpHSldZc096S3pmMEdKUVkva0s0d1N4dDd3QmdqeTRjbjFDb0hBcko1V2ZkMlFFR3l1ZDA3dlVTcDNqMmY5S3grK1MxUDczcVdBa0FBQUFBUUFGV0M0MU1Ea0FBQU15TUlJRExqQ0NBaGFnQXdJQkFnSUpBSlBhUFkwTWhPcGRNQTBHQ1NxR1NJYjNEUUVCREFVQU1FUXhDekFKQmdOVkJBWVRBbFZUTVFrd0J3WURWUVFJRXdBeENUQUhCZ05WQkFjVEFERUpNQWNHQTFVRUNoTUFNUWt3QndZRFZRUUxFd0F4Q1RBSEJnTlZCQU1UQURBZ0Z3MHlOakF4TURVeE9UVXlNakphR0E4eU1EVXpNRFV5TXpFNU5USXlNbG93UkRFTE1Ba0dBMVVFQmhNQ1ZWTXhDVEFIQmdOVkJBZ1RBREVKTUFjR0ExVUVCeE1BTVFrd0J3WURWUVFLRXdBeENUQUhCZ05WQkFzVEFERUpNQWNHQTFVRUF4TUFNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQWg0Y0wyVWMyVkQ1UnN2bnZRVnVocUtPallERnQ1SnE2WEJFTE10ZE1xaFFXUFQwL2ZFT2F0RmpEYzdzemYwV3o5a2M0NWdnNnJWYVc5U1R3dG4vL2FwMmw1T1M1SGsvdWxYSXdLZVA0b2traWlxMCtzT1Z5TGRTWlNTZTFSd0xoSm9Sa1I3c1VlNjlrR0R3N2V3M0g5U1FRNFBNdHFpR2FqaXJJQUI2Y25tdEtyaUgzQy9xY0ZMWWl5WmJzcVFIUWhTZVNkVVBrMGxLT21rL2lPR09ndkNzN1g2c0JNcmsrTHROdmx1YkpKQk9yMjF4RmNpQ0J6dzBKVVV3Zk5ZaUEvdG1LVVhEK1ZWVjFIb1h1L3JROHd3T2ovUUI0SjRRazlDZG5rNXFtUWw5MVBRaStwZERoM1MrakVVWlhESlFaRlZFd3ZKUWxyYjFVcmIzSTd3MjVaUUlEQVFBQm95RXdIekFkQmdOVkhRNEVGZ1FVam9jWWd6WU1CMzFJWlhadnlnNkdIVEMwSkZBd0RRWUpLb1pJaHZjTkFRRU1CUUFEZ2dFQkFCemxJODlvUm1kQTZHUGtaRWU3aFRWbW9VU0FIZkU4U0hJQjZmYjRjMXQvcXdoM3lIbkxSUkRIcEsxdnVkZHFOK0t6Um1qTjVvcWFVaFYwUEo3WGo3WXJVNURMVWdKTnJsSld6UU5EbU5WKzJ6bDlwazdDSkw5QmFiQzVqczdxRnNvemloY3ZhbUhydHdhaWVVY3g3VC9VSGZHc2VxZXJJdHFBMzhDRzhvOEthVk4yUUZCWkxnb3JVSXBVbFJXZU5nOE5EZjd3VThFcjRsZUxnVDRnNHRja1krdE9EZnQ3dVRzMUM2WlAvOGM5cmhFb1JHcXJ5dzFLSVpXSnhqTUtwcVIvVW9hRDJvbDZ2bml4LzZqU2lielJObHVFMy9RUnN6UUt1SEhOL0c3VWZEaktDbmN2d3FDRGFOWi9PaEdnOHQvTk9ZNFhVcXhLUHZFTXBLQmxYcXR3K2pKRFJiMWhEUTR4ZWtxdVc1ZGttSFhiSVE9PSIsImtleXN0b3JlUGFzc3dvcmQiOiI1ODQ4ZTI5OGI2ZTBlYmIyZDU0ODM5ZjE0OGQyOTgwNSIsImtleUFsaWFzIjoiMmMwYmYwNDAyYjI3ZTZmZjA1YTY4NWIwMDFmNjMxNmMiLCJrZXlQYXNzd29yZCI6IjVhNmZkNGFhNDU3NTlmMWVjNzhhZGRhNWFiMDI5MTk1In19fSwidXBkYXRlcyI6e30sImJ1aWxkVHlwZSI6ImFwcC1idW5kbGUiLCJ1c2VybmFtZSI6InJpdGh3aWtfNTY2IiwiZXhwZXJpbWVudGFsIjp7fSwibW9kZSI6ImJ1aWxkIiwidHJpZ2dlcmVkQnkiOiJFQVNfQ0xJIiwiYXBwSWQiOiI1ZDkyMWE0Yy1hNTVjLTRkNzMtODU4Ni03YzYyZGFlMzcyZWMiLCJpbml0aWF0aW5nVXNlcklkIjoiOTc1YzUwNDctYzdkYi00ZjcxLTk5ZGEtM2Q3NDM1ZjJlZGQ2In0sIm1ldGFkYXRhIjp7InRyYWNraW5nQ29udGV4dCI6eyJ0cmFja2luZ19pZCI6ImFhMjg1ZTNhLTZlMGEtNGI2Yy05Mjg4LWRlYjdjYWVmNzJkZCIsInBsYXRmb3JtIjoiYW5kcm9pZCIsInNka192ZXJzaW9uIjoiNTQuMC4wIiwiYWNjb3VudF9pZCI6ImVlN2ZmNTllLTVkNzYtNDQyMy1hYTZiLTE4NGE5ODYwOGY2NCIsInByb2plY3RfaWQiOiI1ZDkyMWE0Yy1hNTVjLTRkNzMtODU4Ni03YzYyZGFlMzcyZWMiLCJwcm9qZWN0X3R5cGUiOiJtYW5hZ2VkIiwiZGV2X2NsaWVudCI6ZmFsc2UsIm5vX3dhaXQiOmZhbHNlLCJydW5fZnJvbV9jaSI6ZmFsc2UsImxvY2FsIjp0cnVlfSwiYXBwQnVpbGRWZXJzaW9uIjoiMSIsImFwcFZlcnNpb24iOiIyLjAuMCIsImNsaVZlcnNpb24iOiIxNi4yOC4wIiwid29ya2Zsb3ciOiJtYW5hZ2VkIiwiY3JlZGVudGlhbHNTb3VyY2UiOiJyZW1vdGUiLCJzZGtWZXJzaW9uIjoiNTQuMC4wIiwiZmluZ2VycHJpbnRIYXNoIjoiODYyNzYxM2Y4MGU1NDVlMDg2ZTRjOGJlMzlkMTcwNmViZTQzYWIyOSIsInJlYWN0TmF0aXZlVmVyc2lvbiI6IjAuODEuNSIsImRpc3RyaWJ1dGlvbiI6InN0b3JlIiwiYXBwTmFtZSI6Ik5pcnZlb25YIiwiYXBwSWRlbnRpZmllciI6ImNvbS5uaXJ2ZW9ueC5hcHAiLCJidWlsZFByb2ZpbGUiOiJwcm9kdWN0aW9uIiwiZ2l0Q29tbWl0SGFzaCI6ImRkOTU5NDRlODcyMTE5NmUzNzA1ZWQ1ZGRlY2MwNjAyODBiZDJiMjIiLCJnaXRDb21taXRNZXNzYWdlIjoiUmVzdG9yZSBhdXRoLmFwaS50cyBhbmQgdXBkYXRlIEFQSSBjb25zdGFudHMiLCJpc0dpdFdvcmtpbmdUcmVlRGlydHkiOnRydWUsInVzZXJuYW1lIjoicml0aHdpa181NjYiLCJydW5XaXRoTm9XYWl0RmxhZyI6ZmFsc2UsInJ1bkZyb21DSSI6ZmFsc2UsImRldmVsb3BtZW50Q2xpZW50IjpmYWxzZSwicmVxdWlyZWRQYWNrYWdlTWFuYWdlciI6Im5wbSIsInNpbXVsYXRvciI6ZmFsc2V9fQ== exited with non-zero code: 1
+    Error: build command failed.
