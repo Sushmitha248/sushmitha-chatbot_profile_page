@@ -19,11 +19,10 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import Entypo from "@expo/vector-icons/Entypo";
-import { useKeyboard } from "@/hooks/useKeyboard";
 import { useChat } from "@/context/chat/ChatContext";
 import { ChatSidebar } from "@/components/sidebar/ChatSidebar";
 
-const { width } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
 const SIDEBAR_WIDTH = width * 0.78;
 const CONTENT_SHIFT = SIDEBAR_WIDTH * 0.25;
 
@@ -36,11 +35,8 @@ export default function ChatScreen() {
   // Local state
   const [message, setMessage] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
-
-  // Keyboard
-  const keyboardHeight = useKeyboard();
-  const inputTranslateY = useRef(new Animated.Value(0)).current;
 
   // Center empty state
   const centerOpacity = useRef(new Animated.Value(1)).current;
@@ -63,19 +59,26 @@ export default function ChatScreen() {
     }
   }, [chatId]);
 
-  // Keyboard animation
+  // Keyboard listeners
   useEffect(() => {
-    Animated.timing(inputTranslateY, {
-      toValue: -keyboardHeight,
-      duration: 220,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [keyboardHeight]);
+    const showSub = Keyboard.addListener("keyboardDidShow", () => {
+      setKeyboardVisible(true);
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    const hideSub = Keyboard.addListener("keyboardDidHide", () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Sidebar controls
   const openSidebar = () => {
     setSidebarOpen(true);
+    Keyboard.dismiss();
     Animated.parallel([
       Animated.timing(sidebarX, {
         toValue: 0,
@@ -119,6 +122,20 @@ export default function ChatScreen() {
     ]).start(() => setSidebarOpen(false));
   };
 
+  const handleSend = () => {
+    if (!message.trim() || !activeChatId) return;
+
+    Animated.timing(centerOpacity, {
+      toValue: 0,
+      duration: 150,
+      useNativeDriver: true,
+    }).start();
+
+    sendMessage(activeChatId, message);
+    setMessage("");
+    Keyboard.dismiss();
+  };
+
   return (
     <View className="flex-1 bg-[#0A0E14]">
       <StatusBar barStyle="light-content" backgroundColor="#0A0E14" />
@@ -157,127 +174,115 @@ export default function ChatScreen() {
           </View>
         </View>
 
-        {/* Chat Area */}
+        {/* Chat Area with KeyboardAvoidingView */}
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
-          className="flex-1"
-          keyboardVerticalOffset={0}
+          style={{ flex: 1 }}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
         >
-          {/* Empty State */}
-          {shouldShowCenter && (
-            <Animated.View
-              style={{ opacity: centerOpacity }}
-              className="flex-1 items-center justify-center gap-4 px-8"
-            >
-              <Image
-                source={require("../../assets/images/logo.png")}
-                className="w-16 h-16 mb-2"
-                resizeMode="contain"
-              />
-              <Text className="text-3xl text-white text-center font-bold">
-                One AI, <Text className="text-[#4ACB8A]">Infinite care</Text>
-              </Text>
-              <Text className="text-[#6B7280] text-center text-sm">
-                Ask me anything about healthcare
-              </Text>
-            </Animated.View>
-          )}
+          <View style={{ flex: 1 }}>
+            {/* Empty State */}
+            {shouldShowCenter && !keyboardVisible && (
+              <Animated.View
+                style={{ opacity: centerOpacity }}
+                className="flex-1 items-center justify-center gap-4 px-8"
+              >
+                <Image
+                  source={require("../../assets/images/logo.png")}
+                  className="w-16 h-16 mb-2"
+                  resizeMode="contain"
+                />
+                <Text className="text-3xl text-white text-center font-bold">
+                  One AI, <Text className="text-[#4ACB8A]">Infinite care</Text>
+                </Text>
+                <Text className="text-[#6B7280] text-center text-sm">
+                  Ask me anything about healthcare
+                </Text>
+              </Animated.View>
+            )}
 
-          {/* Messages */}
-          {!shouldShowCenter && (
-            <ScrollView
-              ref={scrollViewRef}
-              className="flex-1 px-5"
-              contentContainerStyle={{ paddingVertical: 20 }}
-              onContentSizeChange={() =>
-                scrollViewRef.current?.scrollToEnd({ animated: true })
-              }
-              showsVerticalScrollIndicator={false}
-            >
-              {currentMessages.map((msg) => (
-                <View
-                  key={msg.id}
-                  className={`mb-4 ${
-                    msg.role === "user" ? "items-end" : "items-start"
-                  }`}
-                >
+            {/* Messages */}
+            {(!shouldShowCenter || keyboardVisible) && (
+              <ScrollView
+                ref={scrollViewRef}
+                className="flex-1 px-5"
+                contentContainerStyle={{ 
+                  paddingVertical: 20,
+                  flexGrow: 1,
+                }}
+                onContentSizeChange={() =>
+                  scrollViewRef.current?.scrollToEnd({ animated: true })
+                }
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {currentMessages.map((msg) => (
                   <View
-                    className={`rounded-2xl px-4 py-3 max-w-[85%] ${
-                      msg.role === "user"
-                        ? "bg-[#4ACB8A] rounded-br-md"
-                        : "bg-[#12171F] border border-[#1E2530] rounded-bl-md"
+                    key={msg.id}
+                    className={`mb-4 ${
+                      msg.role === "user" ? "items-end" : "items-start"
                     }`}
                   >
-                    <Text
-                      className={`text-sm leading-6 ${
-                        msg.role === "user" ? "text-[#0A0E14]" : "text-[#E5E7EB]"
+                    <View
+                      className={`rounded-2xl px-4 py-3 max-w-[85%] ${
+                        msg.role === "user"
+                          ? "bg-[#4ACB8A] rounded-br-md"
+                          : "bg-[#12171F] border border-[#1E2530] rounded-bl-md"
                       }`}
                     >
-                      {msg.content}
-                    </Text>
+                      <Text
+                        className={`text-sm leading-6 ${
+                          msg.role === "user" ? "text-[#0A0E14]" : "text-[#E5E7EB]"
+                        }`}
+                      >
+                        {msg.content}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              ))}
-            </ScrollView>
-          )}
+                ))}
+              </ScrollView>
+            )}
 
-          {/* Input */}
-          <View className="px-5 pb-8 pt-3 bg-[#0A0E14] border-t border-[#1E2530]">
-            <View className="relative bg-[#12171F] rounded-2xl border border-[#1E2530]">
-              <TextInput
-                value={message}
-                onChangeText={setMessage}
-                placeholder="Ask anything about healthcare..."
-                placeholderTextColor="#4B5563"
-                multiline
-                editable={!sidebarOpen}
-                onFocus={() =>
-                  setTimeout(
-                    () => scrollViewRef.current?.scrollToEnd({ animated: true }),
-                    100
-                  )
-                }
-                className="text-white text-base px-5 pt-4 pb-14 min-h-[56px] max-h-[120px]"
-              />
+            {/* Input - Now inside KeyboardAvoidingView */}
+            <View className="px-5 pb-6 pt-3 bg-[#0A0E14] border-t border-[#1E2530]">
+              <View className="relative bg-[#12171F] rounded-2xl border border-[#1E2530]">
+                <TextInput
+                  value={message}
+                  onChangeText={setMessage}
+                  placeholder="Ask anything about healthcare..."
+                  placeholderTextColor="#4B5563"
+                  multiline
+                  editable={!sidebarOpen}
+                  className="text-white text-base px-5 pt-4 pb-14 min-h-[56px] max-h-[120px]"
+                />
 
-              <View className="absolute bottom-3 left-4 right-4 flex-row justify-between items-center">
-                <View className="flex-row items-center gap-4">
-                  <Pressable>
-                    <FontAwesome5 name="plus" size={18} color="#4B5563" />
-                  </Pressable>
-                  <Pressable>
-                    <MaterialCommunityIcons
-                      name="attachment"
-                      size={22}
-                      color="#4B5563"
+                <View className="absolute bottom-3 left-4 right-4 flex-row justify-between items-center">
+                  <View className="flex-row items-center gap-4">
+                    <Pressable>
+                      <FontAwesome5 name="plus" size={18} color="#4B5563" />
+                    </Pressable>
+                    <Pressable>
+                      <MaterialCommunityIcons
+                        name="attachment"
+                        size={22}
+                        color="#4B5563"
+                      />
+                    </Pressable>
+                  </View>
+
+                  <Pressable
+                    onPress={handleSend}
+                    className={`p-3 rounded-full ${
+                      message.trim() ? "bg-[#4ACB8A]" : "bg-[#1E2530]"
+                    }`}
+                  >
+                    <FontAwesome
+                      name="send"
+                      size={16}
+                      color={message.trim() ? "#0A0E14" : "#4B5563"}
                     />
                   </Pressable>
                 </View>
-
-                <Pressable
-                  onPress={() => {
-                    if (!message.trim() || !activeChatId) return;
-
-                    Animated.timing(centerOpacity, {
-                      toValue: 0,
-                      duration: 150,
-                      useNativeDriver: true,
-                    }).start();
-
-                    sendMessage(activeChatId, message);
-                    setMessage("");
-                    Keyboard.dismiss();
-                  }}
-                  className={`p-3 rounded-full ${
-                    message.trim() ? "bg-[#4ACB8A]" : "bg-[#1E2530]"
-                  }`}
-                >
-                  <FontAwesome
-                    name="send"
-                    size={16}
-                    color={message.trim() ? "#0A0E14" : "#4B5563"}
-                  />
-                </Pressable>
               </View>
             </View>
           </View>
