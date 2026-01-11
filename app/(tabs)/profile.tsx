@@ -1,23 +1,31 @@
-import { View, Text, Pressable, StatusBar, ScrollView, Image } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StatusBar,
+  ScrollView,
+  Image,
+} from "react-native";
 import { useRouter } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useAuth } from "@/context/auth/AuthContext";
 import { useChat } from "@/context/chat/ChatContext";
+import { useCurrentUser, usePersons } from "../../context/profile/ProfileContext"; // Import the hook
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const { resetChatState } = useChat();
+  const currentUser = useCurrentUser(); // Get user from context
+  const { filterByStatus } = usePersons();
 
   const handleLogout = async () => {
     try {
-      // Clear chat state first
       resetChatState();
-      // Then logout
       await logout();
-      
+
       Toast.show({
         type: "success",
         text1: "Signed out",
@@ -31,9 +39,12 @@ export default function ProfileScreen() {
     }
   };
 
-  // Get display name
-  const displayName = user?.name || user?.firstName || user?.email?.split("@")[0] || "User";
+  // Get display name from context user
+  const displayName = currentUser?.name || "User";
   const avatarLetter = displayName.charAt(0).toUpperCase();
+
+  // Count active services (you can customize this logic)
+  const activeServices = filterByStatus('Active').length;
 
   return (
     <View className="flex-1 bg-[#0A0E14]">
@@ -48,7 +59,7 @@ export default function ProfileScreen() {
           >
             <Ionicons name="arrow-back" size={20} color="#fff" />
           </Pressable>
-          <Text className="text-white text-lg font-semibold">Profile</Text>
+          <Text className="text-white text-3xl font-bold">Profile</Text>
           <View className="w-10" />
         </View>
       </View>
@@ -60,27 +71,27 @@ export default function ProfileScreen() {
       >
         {/* Avatar */}
         <View className="items-center py-8">
-          {user?.avatarUrl ? (
-            <Image
-              source={{ uri: user.avatarUrl }}
-              className="w-24 h-24 rounded-full border-2 border-[#4ACB8A] mb-4"
-            />
-          ) : (
-            <View className="w-24 h-24 rounded-full bg-[#12171F] border-2 border-[#4ACB8A] items-center justify-center mb-4">
-              <Text className="text-4xl text-[#4ACB8A] font-bold">
-                {avatarLetter}
-              </Text>
-            </View>
-          )}
-          <Text className="text-white text-2xl font-bold mb-1">
-            {displayName}
-          </Text>
-          <Text className="text-[#6B7280] text-sm">{user?.email}</Text>
-        </View>
+  <Pressable
+    onPress={() => router.push(`/profile/${currentUser?.id}`)}
+    className="w-24 h-24 rounded-full bg-[#12171F] border-2 border-[#4ACB8A] items-center justify-center mb-4"
+  >
+    <Text className="text-4xl text-[#4ACB8A] font-bold">
+      {avatarLetter}
+    </Text>
+  </Pressable>
+
+  <Text className="text-white text-2xl font-bold mb-1">
+    {currentUser?.name}
+  </Text>
+  <Text className="text-[#6B7280] text-sm">
+    {currentUser?.email}
+  </Text>
+</View>
+
 
         {/* Account Card */}
         <View className="bg-[#12171F] border border-[#1E2530] rounded-2xl p-5 mb-5">
-          <Text className="text-white text-base font-semibold mb-5">
+          <Text className="text-white text-2xl font-semibold mb-5">
             Account
           </Text>
 
@@ -91,8 +102,34 @@ export default function ProfileScreen() {
               </View>
               <Text className="text-[#E5E7EB]">Status</Text>
             </View>
-            <Text className="text-[#4ACB8A] font-medium">Active</Text>
+            <Text className={`font-medium ${
+              currentUser?.status === 'Active' ? 'text-[#4ACB8A]' : 'text-[#EF4444]'
+            }`}>
+              {currentUser?.status}
+            </Text>
           </View>
+          
+          <View className="h-[1px] bg-[#1E2530] my-3" />
+          
+          <Pressable 
+            onPress={() => router.push('/services')} // Navigate to services screen
+            className="flex-row justify-between items-center mb-4"
+          >
+            <View className="flex-row items-center gap-3">
+              <View className="w-9 h-9 rounded-full bg-[#4ACB8A]/10 items-center justify-center">
+                <Ionicons name="medkit" size={18} color="#4ACB8A" />
+              </View>
+              <Text className="text-[#E5E7EB]">Services Using</Text>
+            </View>
+            <View className="flex flex-row items-center justify-center gap-x-3">
+              <Text className="text-[#4ACB8A] font-medium">{activeServices}</Text>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color="#4ACB8A"
+              />
+            </View>
+          </Pressable>
 
           <View className="h-[1px] bg-[#1E2530] my-3" />
 
@@ -105,10 +142,19 @@ export default function ProfileScreen() {
             </View>
             <View className="flex-row items-center gap-2">
               <Text className="text-white font-medium capitalize">
-                {user?.plan || "Free"}
+                {currentUser?.plan || "Free"}
               </Text>
-              {user?.plan !== "pro" && (
-                <Pressable className="px-3 py-1 rounded-full bg-[#4ACB8A]">
+              {currentUser?.plan === "Free" && (
+                <Pressable 
+                  onPress={() => {
+                    Toast.show({
+                      type: "info",
+                      text1: "Upgrade Plan",
+                      text2: "Upgrade feature coming soon!",
+                    });
+                  }}
+                  className="px-3 py-1 rounded-full bg-[#4ACB8A]"
+                >
                   <Text className="text-[#0A0E14] text-xs font-semibold">
                     Upgrade
                   </Text>
@@ -120,17 +166,33 @@ export default function ProfileScreen() {
 
         {/* Settings Card */}
         <View className="bg-[#12171F] border border-[#1E2530] rounded-2xl p-5 mb-5">
-          <Text className="text-white text-base font-semibold mb-4">
+          <Text className="text-white text-2xl font-semibold mb-4">
             Settings
           </Text>
 
+<SettingsItem
+  icon="person"
+  label="Edit Profile"
+  onPress={() => router.push("/profile/edit")}
+/>
+          <View className="h-[1px] bg-[#1E2530] my-2" />
           <SettingsItem
             icon="notifications"
             label="Notifications"
             onPress={() => {}}
           />
           <View className="h-[1px] bg-[#1E2530] my-2" />
+          <SettingsItem icon="language" label="Language" onPress={() => {}} />
+          <View className="h-[1px] bg-[#1E2530] my-2" />
           <SettingsItem icon="lock-closed" label="Privacy" onPress={() => {}} />
+          <View className="h-[1px] bg-[#1E2530] my-2" />
+          <SettingsItem
+            icon="chatbubbles"
+            label="Contact Us"
+            onPress={() => {}}
+          />
+          <View className="h-[1px] bg-[#1E2530] my-2" />
+          <SettingsItem icon="gift" label="Donate Us" onPress={() => {}} />
           <View className="h-[1px] bg-[#1E2530] my-2" />
           <SettingsItem
             icon="help-circle"

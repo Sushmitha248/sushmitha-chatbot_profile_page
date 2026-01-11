@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { useEffect } from "react";
 import { AppProviders } from "../context/AppProviders";
+import { PersonsProvider } from "../context/profile/ProfileContext";
 import Toast from "react-native-toast-message";
 
 export default function RootLayout() {
@@ -20,9 +21,11 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <AppProviders>
-      <Stack screenOptions={{ headerShown: false }} />
-      <Toast />
-    </AppProviders>
+    <PersonsProvider>
+      <AppProviders>
+        <Stack screenOptions={{ headerShown: false }} />
+        <Toast />
+      </AppProviders>
+    </PersonsProvider>
   );
 }
