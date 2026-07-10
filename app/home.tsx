@@ -29,14 +29,14 @@ const HomeScreen = () => {
   const [message, setMessage] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Keyboard
+
   const keyboardHeight = useKeyboard();
 
-  // Navigation & Chat
+
   const router = useRouter();
   const { createChat } = useChat();
 
-  // Animations
+
   const inputTranslateY = useRef(new Animated.Value(0)).current;
   const heroOpacity = useRef(new Animated.Value(0)).current;
   const heroTranslateY = useRef(new Animated.Value(30)).current;
@@ -44,7 +44,6 @@ const HomeScreen = () => {
   const overlayOpacity = useRef(new Animated.Value(0)).current;
   const contentX = useRef(new Animated.Value(0)).current;
 
-  // Hero animation on mount
   useEffect(() => {
     Animated.parallel([
       Animated.timing(heroOpacity, {
@@ -71,7 +70,7 @@ const HomeScreen = () => {
     }).start();
   }, [keyboardHeight]);
 
-  // Sidebar handlers
+
   const openSidebar = () => {
     setSidebarOpen(true);
     Animated.parallel([
@@ -121,19 +120,19 @@ const HomeScreen = () => {
     <View className="flex-1 bg-[#0A0E14]">
       <StatusBar barStyle="light-content" backgroundColor="#0A0E14" />
 
-      {/* Sidebar */}
+      {}
       <ChatSidebar
         sidebarX={sidebarX}
         width={SIDEBAR_WIDTH}
         closeSidebar={closeSidebar}
       />
 
-      {/* Main Content */}
+      {}
       <Animated.View
         style={{ transform: [{ translateX: contentX }] }}
         className="flex-1 pt-14"
       >
-        {/* Header */}
+        {}
         <View className="px-5 pb-5">
           <View className="flex-row justify-between items-center">
             <Pressable onPress={openSidebar} className="p-1">
