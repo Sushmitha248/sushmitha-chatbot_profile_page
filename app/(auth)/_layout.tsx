@@ -7,7 +7,7 @@ export default function AuthLayout() {
 
   if (loading) return <Splash />;
 
-  if (isAuthenticated) {
+  if (!isAuthenticated) {
     return <Redirect href="/home" />;
   }
 
